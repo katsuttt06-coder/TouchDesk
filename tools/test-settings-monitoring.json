@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "dashboard": {
+    "pages": [
+      {
+        "id": "p_mon",
+        "name": "モニタリング",
+        "widgets": [
+          {
+            "id": "w_test1",
+            "type": "cpu",
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 3
+            },
+            "settings": {
+              "display": "line",
+              "showDetails": true
+            },
+            "appearance": {}
+          },
+          {
+            "id": "w_test2",
+            "type": "gpu",
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "w": 4,
+              "h": 3
+            },
+            "settings": {
+              "display": "line",
+              "showDetails": true,
+              "gpuId": "",
+              "metric": "usage"
+            },
+            "appearance": {}
+          },
+          {
+            "id": "w_test3",
+            "type": "memory",
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "w": 4,
+              "h": 3
+            },
+            "settings": {
+              "display": "bar",
+              "showDetails": true
+            },
+            "appearance": {}
+          },
+          {
+            "id": "w_test4",
+            "type": "audioOutput",
+            "layout": {
+              "x": 0,
+              "y": 3,
+              "w": 6,
+              "h": 3
+            },
+            "settings": {
+              "showVolume": true,
+              "showMeter": false,
+              "favoritesOnly": false,
+              "columns": 2
+            },
+            "appearance": {}
+          },
+          {
+            "id": "w_test5",
+            "type": "audioInput",
+            "layout": {
+              "x": 6,
+              "y": 3,
+              "w": 6,
+              "h": 3
+            },
+            "settings": {
+              "showVolume": true,
+              "showMeter": true,
+              "favoritesOnly": false,
+              "columns": 2
+            },
+            "appearance": {}
+          }
+        ]
+      }
+    ],
+    "activePageId": "p_mon",
+    "grid": {
+      "cols": 12,
+      "rows": 6,
+      "gap": 10
+    },
+    "background": {
+      "color": "#0b0c0f"
+    }
+  },
+  "audio": {
+    "switchTarget": "both",
+    "devices": {},
+    "presets": []
+  },
+  "display": {
+    "fullscreen": false,
+    "alwaysOnTop": false,
+    "noActivate": false
+  },
+  "sensors": {
+    "intervalMs": 1000,
+    "historySec": 60
+  }
+}

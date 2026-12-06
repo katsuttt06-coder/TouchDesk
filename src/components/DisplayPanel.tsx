@@ -5,9 +5,12 @@ import { useSettings } from "../store/settings";
 import { applyDisplaySettings } from "../lib/display";
 import { errorMessage, native, type MonitorInfo } from "../lib/native";
 import { toast } from "../store/ui";
+import { useSensors } from "../store/sensors";
 
 export function DisplayPanel({ onClose }: { onClose(): void }) {
-  const { settings, updateDisplay, setGrid } = useSettings();
+  const { settings, updateDisplay, setGrid, updateSensors } = useSettings();
+  const sensors = settings.sensors;
+  const lhmStatus = useSensors((s) => s.latest?.lhmStatus);
   const display = settings.display;
   const grid = settings.dashboard.grid;
   const [monitors, setMonitors] = useState<MonitorInfo[] | null>(null);
@@ -74,6 +77,45 @@ export function DisplayPanel({ onClose }: { onClose(): void }) {
           <div className="flex items-center justify-between"><span className="text-sm">列数</span><NumberStepper value={grid.cols} min={2} max={48} onChange={(cols) => setGrid({ ...grid, cols })} /></div>
           <div className="flex items-center justify-between"><span className="text-sm">行数</span><NumberStepper value={grid.rows} min={2} max={24} onChange={(rows) => setGrid({ ...grid, rows })} /></div>
           <div className="flex items-center justify-between"><span className="text-sm">間隔</span><NumberStepper value={grid.gap} min={0} max={32} step={2} format={(v) => `${v}px`} onChange={(gap) => setGrid({ ...grid, gap })} /></div>
+        </section>
+        <section className="space-y-3">
+          <h3 className="text-xs text-zinc-400">PC モニタリング</h3>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm">更新間隔</span>
+            <div className="flex gap-1">
+              {[500, 1000, 2000, 5000].map((ms) => (
+                <Button key={ms} active={sensors.intervalMs === ms} onClick={() => updateSensors({ intervalMs: ms })}>{ms / 1000}秒</Button>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm">グラフ履歴</span>
+            <div className="flex gap-1">
+              {[[30, "30秒"], [60, "1分"], [300, "5分"], [600, "10分"]].map(([sec, l]) => (
+                <Button key={sec} active={sensors.historySec === sec} onClick={() => updateSensors({ historySec: sec as number })}>{l}</Button>
+              ))}
+            </div>
+          </div>
+          <Toggle
+            label="LibreHardwareMonitor から温度を取得"
+            description="CPU 温度などは管理者権限のドライバが必要なため、LibreHardwareMonitor を起動し「Options → Remote Web Server」を有効にした場合のみ表示します（接続先は 127.0.0.1 のみ）"
+            checked={sensors.lhmPort !== undefined}
+            onChange={(v) => updateSensors({ lhmPort: v ? 8085 : undefined })}
+          />
+          {sensors.lhmPort !== undefined && (
+            <div className="flex items-center justify-between">
+              <span className="text-sm">ポート</span>
+              <input
+                type="number"
+                min={1}
+                max={65535}
+                value={sensors.lhmPort}
+                onChange={(e) => { const p = Number(e.target.value); if (Number.isInteger(p) && p >= 1 && p <= 65535) updateSensors({ lhmPort: p }); }}
+                className="no-drag min-h-11 w-28 rounded-xl border border-white/10 bg-black/40 px-3 text-sm"
+              />
+            </div>
+          )}
+          {sensors.lhmPort !== undefined && <p className="text-xs text-zinc-500">状態: {lhmStatus ?? "モニタリング系ウィジェットの表示中に確認します"}</p>}
         </section>
         <Button className="w-full" onClick={() => { void applyDisplaySettings(display); toast({ kind: "info", title: "表示設定を再適用しました" }); }}>表示設定を再適用</Button>
       </div>

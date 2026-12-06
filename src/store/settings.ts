@@ -49,6 +49,8 @@ interface SettingsState {
   duplicatePreset(id: string): void;
   // 表示
   updateDisplay(patch: Partial<Settings["display"]>): void;
+  // モニタリング
+  updateSensors(patch: Partial<Settings["sensors"]>): void;
 }
 
 function mutatePage(s: Settings, fn: (widgets: WidgetInstance[]) => WidgetInstance[]): Settings {
@@ -261,6 +263,7 @@ export const useSettings = create<SettingsState>((set, get) => {
       }),
 
     updateDisplay: (patch) => update((s) => ({ ...s, display: { ...s.display, ...patch } })),
+    updateSensors: (patch) => update((s) => ({ ...s, sensors: { ...s.sensors, ...patch } })),
   };
 });
 

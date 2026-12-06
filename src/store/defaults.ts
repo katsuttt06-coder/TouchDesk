@@ -1,4 +1,4 @@
-import type { GridSettings, Settings, WidgetInstance } from "../lib/schema";
+import { DEFAULT_SENSOR_SETTINGS, type GridSettings, type Settings, type WidgetInstance } from "../lib/schema";
 import { newId } from "../lib/id";
 
 /** 画面比率からグリッドの列・行数を決める（横長 2560x720 / 縦長 / 16:9 など） */
@@ -56,5 +56,6 @@ export function createDefaultSettings(width: number, height: number): Settings {
       presets: [],
     },
     display: { fullscreen: false, alwaysOnTop: false, noActivate: false },
+    sensors: { ...DEFAULT_SENSOR_SETTINGS },
   };
 }

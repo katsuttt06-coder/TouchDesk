@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "TouchDesk - タッチパネル向けPCコントロールセンター"
 edition = "2021"
 rust-version = "1.80"
+default-run = "touchdesk"
 
 [lib]
 name = "touchdesk_lib"
@@ -22,6 +23,7 @@ log = "0.4"
 raw-window-handle = "0.6"
 
 [target.'cfg(windows)'.dependencies]
+nvml-wrapper = "0.13"
 windows-core = "0.61"
 windows = { version = "0.61", features = [
   "Win32_Foundation",
@@ -35,6 +37,11 @@ windows = { version = "0.61", features = [
   "Win32_Devices_FunctionDiscovery",
   "Win32_UI_WindowsAndMessaging",
   "Win32_System_Threading",
+  "Win32_System_Performance",
+  "Win32_System_SystemInformation",
+  "Win32_System_Registry",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
 ] }
 
 [profile.release]

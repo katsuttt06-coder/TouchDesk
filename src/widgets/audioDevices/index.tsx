@@ -59,8 +59,8 @@ function DeviceWidget({ settings, flow }: WidgetProps<S> & { flow: Flow }) {
         <span className="text-xs font-semibold tracking-wide text-zinc-400">{isOut ? "出力" : "入力"}</span>
         <span className="rounded-md bg-white/8 px-1.5 py-0.5 text-[10px] text-zinc-400">切替先: {TARGET_LABEL[target]}</span>
         <span className="flex-1" />
-        <Button variant="ghost" className="!min-h-9 !min-w-9" title="注意事項" onClick={() => setNote(!note)}><Info size={16} /></Button>
-        <Button variant="ghost" className="!min-h-9 !min-w-9" title="デバイス設定" onClick={() => openPanel("devices")}><Settings2 size={16} /></Button>
+        <Button variant="ghost" title="注意事項" onClick={() => setNote(!note)}><Info size={16} /></Button>
+        <Button variant="ghost" title="デバイス設定" onClick={() => openPanel("devices")}><Settings2 size={16} /></Button>
       </div>
 
       {note && (

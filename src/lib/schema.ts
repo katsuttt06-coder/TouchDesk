@@ -89,11 +89,23 @@ export const DisplaySettingsSchema = z.object({
   noActivate: z.boolean(),
 });
 
+export const SensorSettingsSchema = z.object({
+  /** 更新間隔（ms） */
+  intervalMs: z.number().int().min(250).max(60_000),
+  /** グラフ履歴の保持時間（秒） */
+  historySec: z.number().int().min(10).max(3600),
+  /** LibreHardwareMonitor の Web サーバーのポート（127.0.0.1 固定）。未設定で無効 */
+  lhmPort: z.number().int().min(1).max(65535).optional(),
+});
+
+export const DEFAULT_SENSOR_SETTINGS = { intervalMs: 1000, historySec: 60 };
+
 export const SettingsSchema = z.object({
   version: z.literal(1),
   dashboard: DashboardSchema,
   audio: AudioSettingsSchema,
   display: DisplaySettingsSchema,
+  sensors: SensorSettingsSchema.default(DEFAULT_SENSOR_SETTINGS),
 });
 
 /** レイアウトのエクスポート形式（オーディオのデバイス ID などは含めない） */
@@ -114,3 +126,4 @@ export type SwitchTarget = z.infer<typeof SwitchTargetSchema>;
 export type AudioSettings = z.infer<typeof AudioSettingsSchema>;
 export type DisplaySettings = z.infer<typeof DisplaySettingsSchema>;
 export type Settings = z.infer<typeof SettingsSchema>;
+export type SensorSettings = z.infer<typeof SensorSettingsSchema>;

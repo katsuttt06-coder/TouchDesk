@@ -2,9 +2,10 @@ import type { WidgetDefinition } from "./types";
 import { clockWidget } from "./clock";
 import { audioOutputWidget, audioInputWidget } from "./audioDevices";
 import { audioPresetsWidget } from "./audioPresets";
+import { cpuWidget, gpuWidget, memoryWidget } from "./monitor";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const all: WidgetDefinition<any>[] = [audioOutputWidget, audioInputWidget, audioPresetsWidget, clockWidget];
+const all: WidgetDefinition<any>[] = [audioOutputWidget, audioInputWidget, audioPresetsWidget, cpuWidget, gpuWidget, memoryWidget, clockWidget];
 
 const byType = new Map(all.map((d) => [d.type, d]));
 

@@ -9,6 +9,7 @@ import { useSettings } from "./store/settings";
 import { useAudio } from "./store/audio";
 import { useUi } from "./store/ui";
 import { applyDisplaySettings, syncNoActivate } from "./lib/display";
+import { useSensorController } from "./lib/useSensorController";
 
 export default function App() {
   const loaded = useSettings((s) => s.loaded);
@@ -17,6 +18,7 @@ export default function App() {
   const panel = useUi((s) => s.panel);
   const openPanel = useUi((s) => s.openPanel);
   const backendKind = useAudio((s) => s.backend.kind);
+  useSensorController(loaded);
 
   useEffect(() => {
     let dispose: (() => void) | undefined;

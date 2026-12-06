@@ -4,6 +4,7 @@
 mod audio;
 mod display;
 mod error;
+pub mod sensors;
 mod settings;
 mod validate;
 
@@ -20,6 +21,11 @@ pub fn run() {
                 let _ = handle.emit("audio://event", event);
             });
             app.manage(audio::AudioService::start(notify));
+            let handle2 = app.handle().clone();
+            let emit: sensors::Emit = Arc::new(move |s: &sensors::SensorSample| {
+                let _ = handle2.emit("sensors://sample", s);
+            });
+            app.manage(sensors::SensorService::start(emit));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -32,6 +38,8 @@ pub fn run() {
             display::display_list_monitors,
             display::display_apply,
             display::display_set_no_activate,
+            sensors::sensors_configure,
+            sensors::sensors_latest,
             settings::settings_load,
             settings::settings_save,
             settings::layout_export,

@@ -39,7 +39,7 @@ export const audioPresetsWidget = defineWidget<S>({
       <div className="flex h-full flex-col gap-2 p-3">
         <div className="flex items-center">
           <span className="flex-1 text-xs font-semibold tracking-wide text-zinc-400">プリセット</span>
-          <Button variant="ghost" className="!min-h-9 !min-w-9" title="プリセットを編集" onClick={() => openPanel("presets")}><Settings2 size={16} /></Button>
+          <Button variant="ghost" title="プリセットを編集" onClick={() => openPanel("presets")}><Settings2 size={16} /></Button>
         </div>
         <div className="grid min-h-0 flex-1 auto-rows-fr gap-2 overflow-y-auto" style={{ gridTemplateColumns: `repeat(${settings.columns}, minmax(0, 1fr))` }}>
           {presets.map((p) => {

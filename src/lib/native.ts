@@ -111,6 +111,67 @@ export const unavailableAudio: AudioBackend = {
   subscribe: () => Promise.resolve(() => {}),
 };
 
+// ---------- センサー ----------
+export interface CpuSample {
+  name: string | null;
+  usage: number | null;
+  clockMhz: number | null;
+  temperatureC: number | null;
+  temperatureSource: string | null;
+}
+export interface MemorySample {
+  totalBytes: number | null;
+  usedBytes: number | null;
+  availableBytes: number | null;
+  usage: number | null;
+}
+export interface GpuSample {
+  id: string;
+  name: string;
+  vendor: string;
+  usage: number | null;
+  temperatureC: number | null;
+  temperatureSource: string | null;
+  clockMhz: number | null;
+  vramUsedBytes: number | null;
+  vramTotalBytes: number | null;
+}
+export interface SensorSample {
+  ts: number;
+  cpu: CpuSample;
+  memory: MemorySample;
+  gpus: GpuSample[];
+  lhmStatus: string | null;
+}
+export interface SensorConfig {
+  active: boolean;
+  intervalMs: number;
+  lhmPort: number | null;
+}
+export interface SensorBackend {
+  readonly kind: "native" | "demo" | "unavailable";
+  configure(c: SensorConfig): Promise<void>;
+  latest(): Promise<SensorSample | null>;
+  subscribe(cb: (s: SensorSample) => void): Promise<() => void>;
+}
+
+export const nativeSensors: SensorBackend = {
+  kind: "native",
+  configure: (config) => invoke("sensors_configure", { config }),
+  latest: () => invoke("sensors_latest"),
+  async subscribe(cb) {
+    const { listen } = await import("@tauri-apps/api/event");
+    return listen<SensorSample>("sensors://sample", (e) => cb(e.payload));
+  },
+};
+
+export const unavailableSensors: SensorBackend = {
+  kind: "unavailable",
+  configure: async () => {},
+  latest: async () => null,
+  subscribe: async () => () => {},
+};
+
 export const native = {
   available: isTauri,
   settingsLoad: () => invoke<LoadResult>("settings_load"),
