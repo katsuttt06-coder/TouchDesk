@@ -71,7 +71,10 @@ cargo run --bin sensors-probe -- 3 1000 8085   # LibreHardwareMonitor 連携も�
 | モニター選択・全画面・最前面・フォーカスを奪わないモード | ❌ 未検証 |
 | タッチ操作（ドラッグ・リサイズ・スライダー） | ❌ 未検証（タッチパネル未所有） |
 | PC モニタリング: Rust テスト（PDH 名の解析・GPU 使用率の集計・LibreHardwareMonitor の解析）・Windows 向け型チェック・デモ表示 | ✅ 確認（Linux） |
-| PC モニタリング: Windows 実機での値（CPU・GPU・VRAM・メモリ・NVIDIA 温度） | ❌ 未検証 |
+| PC モニタリング: Windows 実機（Ryzen 7 9800X3D / Radeon RX 9070 XT + 内蔵 GPU）で CPU 使用率・クロック・名称、メモリ、GPU 名・2 枚の列挙・VRAM 総量／使用量を OS の値と照合 | ✅ 一致（2026-12-07） |
+| PC モニタリング: 負荷時の GPU 使用率 | ❌ 未検証（アイドル時 0% 同士の比較のみ） |
+| PC モニタリング: NVIDIA の温度・クロック（NVML）、LibreHardwareMonitor 連携 | ❌ 未検証（該当ハードウェア・ソフトなし） |
+| モニタリング表示中の負荷（CPU・GPU・メモリのウィジェット表示、1 秒更新） | ✅ 計測: Private 合計 約 268 MB、CPU 平均 0.57%（16 論理コア全体比） |
 | アイドル時のメモリ・CPU（起動 60 秒後から 30 秒間、操作なし） | ✅ 計測: Private 合計 約 210 MB（本体 5.8 MB + WebView2 6 プロセス）、CPU 平均 0.41%（最大 1.74%、16 論理コア全体比） |
 | 通常操作時の負荷・GPU 使用量 | ❌ 未計測 |
 
@@ -82,6 +85,7 @@ cargo run --bin sensors-probe -- 3 1000 8085   # LibreHardwareMonitor 連携も�
 - **Phase 3〜4**: 未実装（カレンダー、Discord、アプリ別音量、システムトレイ、自動起動、スワイプでのページ切替など）。[PLAN.md](PLAN.md) 参照
 
 ## 既知の問題・制限
+- AMD・Intel GPU の温度・クロックは、LibreHardwareMonitor 連携時のみ表示します（ADLX など各社 SDK への対応は未実装）。
 - モニターの接続・切断を実行中には検知しません（起動時と表示設定の適用時のみフォールバック）。
 - ページ切替はページドットのタップのみ（スワイプは Phase 4）。
 - 「フォーカスを奪わない」モード中はキーボード入力が届かないため、Esc での全画面解除は効きません（メニューから解除してください）。
