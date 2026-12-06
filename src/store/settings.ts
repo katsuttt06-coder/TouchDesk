@@ -95,7 +95,9 @@ export const useSettings = create<SettingsState>((set, get) => {
           toast({ kind: "warning", title: "設定を解析できないため初期設定を使用します" });
         }
       }
+      // 初回起動（または破損からの復旧）時も既定値を書き出しておく
       set({ loaded: true });
+      await persistNow();
     },
 
     activePage() {
@@ -262,18 +264,20 @@ export const useSettings = create<SettingsState>((set, get) => {
   };
 });
 
+async function persistNow(): Promise<void> {
+  const json = JSON.stringify(useSettings.getState().settings);
+  try {
+    if (native.available()) await native.settingsSave(json);
+    else localStorage.setItem(LOCAL_KEY, json);
+  } catch (e) {
+    toast({ kind: "error", title: "設定の保存に失敗しました", lines: [errorMessage(e)] });
+  }
+}
+
 // 変更を 500ms まとめて保存（アトミック書き込みは Rust 側）
 let saveTimer: number | undefined;
 useSettings.subscribe((st, prev) => {
   if (!st.loaded || st.settings === prev.settings) return;
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(async () => {
-    const json = JSON.stringify(useSettings.getState().settings);
-    try {
-      if (native.available()) await native.settingsSave(json);
-      else localStorage.setItem(LOCAL_KEY, json);
-    } catch (e) {
-      toast({ kind: "error", title: "設定の保存に失敗しました", lines: [errorMessage(e)] });
-    }
-  }, 500);
+  saveTimer = window.setTimeout(() => void persistNow(), 500);
 });
