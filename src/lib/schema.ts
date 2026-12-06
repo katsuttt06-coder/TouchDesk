@@ -100,12 +100,38 @@ export const SensorSettingsSchema = z.object({
 
 export const DEFAULT_SENSOR_SETTINGS = { intervalMs: 1000, historySec: 60 };
 
+export const CalendarRefSchema = z.object({
+  id: z.string().min(1).max(256),
+  name: z.string().max(200),
+  color: z.string().max(16),
+  primary: z.boolean(),
+});
+
+export const CalendarSettingsSchema = z.object({
+  /** 表示するカレンダー（最大 30） */
+  calendars: z.array(CalendarRefSchema).max(30),
+  /** 自動更新間隔（分） */
+  refreshMin: z.number().int().min(5).max(240),
+});
+
+export const DEFAULT_CALENDAR_SETTINGS = { calendars: [], refreshMin: 15 };
+
+const combo = z.string().max(40).optional();
+export const DiscordSettingsSchema = z.object({
+  /** Discord 側で設定したグローバルキーバインド（例: Ctrl+Shift+M） */
+  keys: z.object({ mute: combo, deafen: combo, disconnect: combo }),
+});
+
+export const DEFAULT_DISCORD_SETTINGS = { keys: {} };
+
 export const SettingsSchema = z.object({
   version: z.literal(1),
   dashboard: DashboardSchema,
   audio: AudioSettingsSchema,
   display: DisplaySettingsSchema,
   sensors: SensorSettingsSchema.default(DEFAULT_SENSOR_SETTINGS),
+  calendar: CalendarSettingsSchema.default(DEFAULT_CALENDAR_SETTINGS),
+  discord: DiscordSettingsSchema.default(DEFAULT_DISCORD_SETTINGS),
 });
 
 /** レイアウトのエクスポート形式（オーディオのデバイス ID などは含めない） */
@@ -127,3 +153,5 @@ export type AudioSettings = z.infer<typeof AudioSettingsSchema>;
 export type DisplaySettings = z.infer<typeof DisplaySettingsSchema>;
 export type Settings = z.infer<typeof SettingsSchema>;
 export type SensorSettings = z.infer<typeof SensorSettingsSchema>;
+export type CalendarSettings = z.infer<typeof CalendarSettingsSchema>;
+export type DiscordSettings = z.infer<typeof DiscordSettingsSchema>;

@@ -3,9 +3,11 @@ import { clockWidget } from "./clock";
 import { audioOutputWidget, audioInputWidget } from "./audioDevices";
 import { audioPresetsWidget } from "./audioPresets";
 import { cpuWidget, gpuWidget, memoryWidget } from "./monitor";
+import { calendarWidget } from "./calendar";
+import { discordWidget } from "./discord";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const all: WidgetDefinition<any>[] = [audioOutputWidget, audioInputWidget, audioPresetsWidget, cpuWidget, gpuWidget, memoryWidget, clockWidget];
+const all: WidgetDefinition<any>[] = [audioOutputWidget, audioInputWidget, audioPresetsWidget, cpuWidget, gpuWidget, memoryWidget, calendarWidget, discordWidget, clockWidget];
 
 const byType = new Map(all.map((d) => [d.type, d]));
 

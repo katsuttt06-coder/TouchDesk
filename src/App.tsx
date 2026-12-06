@@ -5,11 +5,14 @@ import { FloatingMenu, PageDots, Toasts } from "./components/Chrome";
 import { PresetsPanel } from "./components/PresetsPanel";
 import { DevicesPanel } from "./components/DevicesPanel";
 import { DisplayPanel } from "./components/DisplayPanel";
+import { CalendarPanel } from "./components/CalendarPanel";
+import { DiscordPanel } from "./components/DiscordPanel";
 import { useSettings } from "./store/settings";
 import { useAudio } from "./store/audio";
 import { useUi } from "./store/ui";
 import { applyDisplaySettings, syncNoActivate } from "./lib/display";
 import { useSensorController } from "./lib/useSensorController";
+import { useCalendarController, useDiscordController } from "./lib/useIntegrations";
 
 export default function App() {
   const loaded = useSettings((s) => s.loaded);
@@ -19,6 +22,8 @@ export default function App() {
   const openPanel = useUi((s) => s.openPanel);
   const backendKind = useAudio((s) => s.backend.kind);
   useSensorController(loaded);
+  useCalendarController(loaded);
+  useDiscordController(loaded);
 
   useEffect(() => {
     let dispose: (() => void) | undefined;
@@ -30,11 +35,11 @@ export default function App() {
     return () => dispose?.();
   }, []);
 
-  // 編集モードでは文字入力ができるよう非アクティブ化を解除
+  // 編集モード・設定パネル表示中は文字入力ができるよう非アクティブ化を解除
   useEffect(() => {
     if (!loaded) return;
-    void syncNoActivate(useSettings.getState().settings.display.noActivate && !editMode);
-  }, [editMode, loaded]);
+    void syncNoActivate(useSettings.getState().settings.display.noActivate && !editMode && panel === null);
+  }, [editMode, loaded, panel]);
 
   // Esc で全画面解除（ウィンドウにフォーカスがある場合）
   useEffect(() => {
@@ -72,6 +77,8 @@ export default function App() {
       {panel === "presets" && <PresetsPanel onClose={() => openPanel(null)} />}
       {panel === "devices" && <DevicesPanel onClose={() => openPanel(null)} />}
       {panel === "display" && <DisplayPanel onClose={() => openPanel(null)} />}
+      {panel === "calendar" && <CalendarPanel onClose={() => openPanel(null)} />}
+      {panel === "discord" && <DiscordPanel onClose={() => openPanel(null)} />}
       <Toasts />
     </div>
   );

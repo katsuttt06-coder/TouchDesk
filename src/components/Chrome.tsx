@@ -1,5 +1,5 @@
 // 通常モードの操作メニュー・ページ切替・トースト
-import { Layers, LayoutGrid, Maximize, Menu, Minimize, Monitor, SlidersHorizontal, X } from "lucide-react";
+import { CalendarDays, Headphones, Layers, LayoutGrid, Maximize, Menu, Minimize, Monitor, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { Button, cx } from "./ui";
 import { useSettings } from "../store/settings";
@@ -23,6 +23,8 @@ export function FloatingMenu() {
           {item(<LayoutGrid size={18} />, "レイアウトを編集", () => setEditMode(true))}
           {item(<Layers size={18} />, "オーディオプリセット", () => openPanel("presets"))}
           {item(<SlidersHorizontal size={18} />, "オーディオデバイス設定", () => openPanel("devices"))}
+          {item(<CalendarDays size={18} />, "カレンダー設定", () => openPanel("calendar"))}
+          {item(<Headphones size={18} />, "Discord 設定", () => openPanel("discord"))}
           {item(<Monitor size={18} />, "表示設定", () => openPanel("display"))}
           {item(display.fullscreen ? <Minimize size={18} /> : <Maximize size={18} />, display.fullscreen ? "全画面を解除" : "全画面表示", () => {
             const next = { ...display, fullscreen: !display.fullscreen };

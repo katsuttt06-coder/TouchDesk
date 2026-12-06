@@ -2,10 +2,14 @@
 //! 各機能は独立したモジュールに分け、1 機能の失敗がアプリ全体を止めないようにする。
 
 mod audio;
+mod calendar;
+mod discord;
 mod display;
 mod error;
 pub mod sensors;
+mod secrets;
 mod settings;
+mod shell;
 mod validate;
 
 use std::sync::Arc;
@@ -14,6 +18,7 @@ use tauri::{Emitter, Manager};
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(calendar::CalendarState::default())
         .setup(|app| {
             let handle = app.handle().clone();
             let notify: audio::Notify = Arc::new(move |event: audio::AudioEvent| {
@@ -26,6 +31,10 @@ pub fn run() {
                 let _ = handle2.emit("sensors://sample", s);
             });
             app.manage(sensors::SensorService::start(emit));
+            let handle3 = app.handle().clone();
+            app.manage(discord::DiscordService::start(Arc::new(move |s: &discord::state::RpcState| {
+                let _ = handle3.emit("discord://state", s);
+            })));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -40,6 +49,19 @@ pub fn run() {
             display::display_set_no_activate,
             sensors::sensors_configure,
             sensors::sensors_latest,
+            calendar::calendar_status,
+            calendar::calendar_set_client,
+            calendar::calendar_sign_in,
+            calendar::calendar_sign_out,
+            calendar::calendar_list,
+            calendar::calendar_events,
+            calendar::calendar_open,
+            discord::discord_status,
+            discord::discord_open,
+            discord::discord_send_keys,
+            discord::discord_validate_keys,
+            discord::discord_rpc,
+            discord::discord_set_client,
             settings::settings_load,
             settings::settings_save,
             settings::layout_export,

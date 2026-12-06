@@ -12,7 +12,7 @@ export interface Toast {
 interface UiState {
   editMode: boolean;
   selectedWidgetId: string | null;
-  panel: null | "display" | "presets" | "devices";
+  panel: null | "display" | "presets" | "devices" | "calendar" | "discord";
   toasts: Toast[];
   setEditMode(v: boolean): void;
   select(id: string | null): void;

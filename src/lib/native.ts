@@ -183,3 +183,142 @@ export const native = {
     invoke<DisplayResult>("display_apply", { req }),
   setNoActivate: (enabled: boolean) => invoke<boolean>("display_set_no_activate", { enabled }),
 };
+
+// ---------- カレンダー（Google。将来 Outlook / ICS を同じ形で追加） ----------
+export interface CalendarStatus {
+  clientConfigured: boolean;
+  signedIn: boolean;
+}
+export interface CalendarInfo {
+  id: string;
+  name: string;
+  color: string;
+  primary: boolean;
+}
+export interface CalendarEvent {
+  id: string;
+  calendarId: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  /** 時刻指定: RFC3339 / 終日: YYYY-MM-DD（終了日は翌日・排他的） */
+  start: string;
+  end: string;
+  allDay: boolean;
+  htmlLink: string | null;
+  color: string;
+}
+export interface CalendarResult {
+  events: CalendarEvent[];
+  fetchedAt: number;
+  fromCache: boolean;
+  error: string | null;
+}
+export interface CalendarProvider {
+  readonly kind: "native" | "demo" | "unavailable";
+  /** 表示名（例: Google カレンダー） */
+  readonly label: string;
+  status(): Promise<CalendarStatus>;
+  setClient(clientId: string, clientSecret: string): Promise<void>;
+  signIn(): Promise<void>;
+  signOut(forgetClient: boolean): Promise<void>;
+  list(): Promise<CalendarInfo[]>;
+  events(calendars: CalendarInfo[], timeMin: string, timeMax: string): Promise<CalendarResult>;
+  open(url?: string | null): Promise<void>;
+}
+
+export const googleCalendar: CalendarProvider = {
+  kind: "native",
+  label: "Google カレンダー",
+  status: () => invoke("calendar_status"),
+  setClient: (clientId, clientSecret) => invoke("calendar_set_client", { clientId, clientSecret }),
+  signIn: () => invoke("calendar_sign_in"),
+  signOut: (forgetClient) => invoke("calendar_sign_out", { forgetClient }),
+  list: () => invoke("calendar_list"),
+  events: (calendars, timeMin, timeMax) => invoke("calendar_events", { calendars, timeMin, timeMax }),
+  open: (url) => invoke("calendar_open", { url: url ?? null }),
+};
+
+const unsupported = () => Promise.reject({ code: "unsupported", message: "ブラウザプレビューでは利用できません" });
+export const unavailableCalendar: CalendarProvider = {
+  kind: "unavailable",
+  label: "Google カレンダー",
+  status: async () => ({ clientConfigured: false, signedIn: false }),
+  setClient: unsupported,
+  signIn: unsupported,
+  signOut: unsupported,
+  list: unsupported,
+  events: unsupported,
+  open: async () => {},
+};
+
+// ---------- Discord ----------
+export type RpcStatus = "disabled" | "connecting" | "notRunning" | "authorizing" | "connected" | "error";
+export interface DiscordParticipant {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  muted: boolean;
+  deafened: boolean;
+  speaking: boolean;
+}
+export interface DiscordVoiceChannel {
+  id: string;
+  name: string;
+  guildId: string | null;
+  guildName: string | null;
+  participants: DiscordParticipant[];
+}
+export interface RpcState {
+  status: RpcStatus;
+  message: string | null;
+  /** null = 状態不明 */
+  selfMute: boolean | null;
+  selfDeaf: boolean | null;
+  inVoice: boolean | null;
+  channel: DiscordVoiceChannel | null;
+}
+export interface DiscordStatus {
+  /** null = 確認できない */
+  running: boolean | null;
+  rpcConfigured: boolean;
+  rpc: RpcState;
+}
+export type DiscordRpcAction = "mute" | "deafen" | "disconnect" | "reconnect";
+export interface DiscordBackend {
+  readonly kind: "native" | "demo" | "unavailable";
+  status(): Promise<DiscordStatus>;
+  open(): Promise<void>;
+  sendKeys(combo: string): Promise<void>;
+  validateKeys(combo: string): Promise<void>;
+  rpc(action: DiscordRpcAction, value?: boolean): Promise<void>;
+  setClient(clientId: string, clientSecret: string): Promise<void>;
+  subscribe(cb: (s: RpcState) => void): Promise<() => void>;
+}
+
+export const nativeDiscord: DiscordBackend = {
+  kind: "native",
+  status: () => invoke("discord_status"),
+  open: () => invoke("discord_open"),
+  sendKeys: (combo) => invoke("discord_send_keys", { combo }),
+  validateKeys: (combo) => invoke("discord_validate_keys", { combo }),
+  rpc: (action, value) => invoke("discord_rpc", { action, value: value ?? null }),
+  setClient: (clientId, clientSecret) => invoke("discord_set_client", { clientId, clientSecret }),
+  async subscribe(cb) {
+    const { listen } = await import("@tauri-apps/api/event");
+    return listen<RpcState>("discord://state", (e) => cb(e.payload));
+  },
+};
+
+export const EMPTY_RPC: RpcState = { status: "disabled", message: null, selfMute: null, selfDeaf: null, inVoice: null, channel: null };
+
+export const unavailableDiscord: DiscordBackend = {
+  kind: "unavailable",
+  status: async () => ({ running: null, rpcConfigured: false, rpc: EMPTY_RPC }),
+  open: unsupported,
+  sendKeys: unsupported,
+  validateKeys: async () => {},
+  rpc: unsupported,
+  setClient: unsupported,
+  subscribe: async () => () => {},
+};

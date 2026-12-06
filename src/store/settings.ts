@@ -51,6 +51,9 @@ interface SettingsState {
   updateDisplay(patch: Partial<Settings["display"]>): void;
   // モニタリング
   updateSensors(patch: Partial<Settings["sensors"]>): void;
+  // カレンダー / Discord
+  updateCalendar(patch: Partial<Settings["calendar"]>): void;
+  updateDiscordKeys(patch: Partial<Settings["discord"]["keys"]>): void;
 }
 
 function mutatePage(s: Settings, fn: (widgets: WidgetInstance[]) => WidgetInstance[]): Settings {
@@ -264,6 +267,8 @@ export const useSettings = create<SettingsState>((set, get) => {
 
     updateDisplay: (patch) => update((s) => ({ ...s, display: { ...s.display, ...patch } })),
     updateSensors: (patch) => update((s) => ({ ...s, sensors: { ...s.sensors, ...patch } })),
+    updateCalendar: (patch) => update((s) => ({ ...s, calendar: { ...s.calendar, ...patch } })),
+    updateDiscordKeys: (patch) => update((s) => ({ ...s, discord: { ...s.discord, keys: { ...s.discord.keys, ...patch } } })),
   };
 });
 
