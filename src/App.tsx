@@ -1,0 +1,76 @@
+import { useEffect } from "react";
+import { Dashboard } from "./components/Dashboard";
+import { EditToolbar, WidgetInspector, WidgetPalette } from "./components/EditMode";
+import { FloatingMenu, PageDots, Toasts } from "./components/Chrome";
+import { PresetsPanel } from "./components/PresetsPanel";
+import { DevicesPanel } from "./components/DevicesPanel";
+import { DisplayPanel } from "./components/DisplayPanel";
+import { useSettings } from "./store/settings";
+import { useAudio } from "./store/audio";
+import { useUi } from "./store/ui";
+import { applyDisplaySettings, syncNoActivate } from "./lib/display";
+
+export default function App() {
+  const loaded = useSettings((s) => s.loaded);
+  const background = useSettings((s) => s.settings.dashboard.background.color);
+  const editMode = useUi((s) => s.editMode);
+  const panel = useUi((s) => s.panel);
+  const openPanel = useUi((s) => s.openPanel);
+  const backendKind = useAudio((s) => s.backend.kind);
+
+  useEffect(() => {
+    let dispose: (() => void) | undefined;
+    void (async () => {
+      await useSettings.getState().load();
+      await applyDisplaySettings(useSettings.getState().settings.display);
+      dispose = await useAudio.getState().init();
+    })();
+    return () => dispose?.();
+  }, []);
+
+  // 編集モードでは文字入力ができるよう非アクティブ化を解除
+  useEffect(() => {
+    if (!loaded) return;
+    void syncNoActivate(useSettings.getState().settings.display.noActivate && !editMode);
+  }, [editMode, loaded]);
+
+  // Esc で全画面解除（ウィンドウにフォーカスがある場合）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const st = useSettings.getState();
+      if (st.settings.display.fullscreen) {
+        st.updateDisplay({ fullscreen: false });
+        void applyDisplaySettings({ ...st.settings.display, fullscreen: false });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  if (!loaded) return <div className="h-full" style={{ background }} />;
+
+  return (
+    <div className="flex h-full flex-col" style={{ background }}>
+      {editMode && <EditToolbar />}
+      <div className="flex min-h-0 flex-1">
+        {editMode && <WidgetPalette />}
+        <main className="min-w-0 flex-1">
+          <Dashboard />
+        </main>
+        {editMode && <WidgetInspector />}
+      </div>
+      {!editMode && <FloatingMenu />}
+      {!editMode && <PageDots />}
+      {backendKind !== "native" && (
+        <div className="fixed bottom-3 left-3 z-20 rounded-full bg-amber-500/20 px-3 py-1 text-xs text-amber-200">
+          {backendKind === "demo" ? "デモデータ（実際のデバイスではありません）" : "ブラウザプレビュー（ネイティブ機能なし）"}
+        </div>
+      )}
+      {panel === "presets" && <PresetsPanel onClose={() => openPanel(null)} />}
+      {panel === "devices" && <DevicesPanel onClose={() => openPanel(null)} />}
+      {panel === "display" && <DisplayPanel onClose={() => openPanel(null)} />}
+      <Toasts />
+    </div>
+  );
+}

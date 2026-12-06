@@ -1,0 +1,116 @@
+// 設定ファイル（settings.json）のスキーマ。読み込み・インポート時に必ず検証する。
+import { z } from "zod";
+
+const id = z.string().min(1).max(64);
+const color = z.string().max(32).regex(/^(#[0-9a-fA-F]{3,8}|transparent)$/, "色の形式が不正です");
+const deviceId = z.string().min(1).max(512);
+
+export const AppearanceSchema = z.object({
+  bg: color.optional(),
+  fg: color.optional(),
+  accent: color.optional(),
+  opacity: z.number().min(0.1).max(1).optional(),
+  radius: z.number().min(0).max(48).optional(),
+  fontScale: z.number().min(0.6).max(2).optional(),
+  border: z.boolean().optional(),
+  icon: z.string().max(40).optional(),
+});
+
+export const WidgetInstanceSchema = z.object({
+  id,
+  type: z.string().min(1).max(64),
+  title: z.string().max(80).optional(),
+  layout: z.object({
+    x: z.number().int().min(0),
+    y: z.number().int().min(0),
+    w: z.number().int().min(1),
+    h: z.number().int().min(1),
+  }),
+  settings: z.record(z.string(), z.unknown()),
+  appearance: AppearanceSchema,
+});
+
+export const PageSchema = z.object({
+  id,
+  name: z.string().max(40),
+  widgets: z.array(WidgetInstanceSchema).max(100),
+});
+
+export const GridSchema = z.object({
+  cols: z.number().int().min(2).max(48),
+  rows: z.number().int().min(2).max(24),
+  gap: z.number().int().min(0).max(32),
+});
+
+export const DashboardSchema = z.object({
+  pages: z.array(PageSchema).min(1).max(20),
+  activePageId: id,
+  grid: GridSchema,
+  background: z.object({ color }),
+});
+
+export const DeviceMetaSchema = z.object({
+  alias: z.string().max(60).optional(),
+  icon: z.string().max(40).optional(),
+  favorite: z.boolean().optional(),
+  order: z.number().int().optional(),
+  hidden: z.boolean().optional(),
+});
+
+const DeviceRef = z.object({ id: deviceId, name: z.string().max(200) });
+
+export const PresetSchema = z.object({
+  id,
+  name: z.string().min(1).max(40),
+  icon: z.string().max(40),
+  accent: color,
+  output: DeviceRef.optional(),
+  input: DeviceRef.optional(),
+  commOutput: DeviceRef.optional(),
+  commInput: DeviceRef.optional(),
+  outputVolume: z.number().min(0).max(1).optional(),
+  inputVolume: z.number().min(0).max(1).optional(),
+  outputMuted: z.boolean().optional(),
+  inputMuted: z.boolean().optional(),
+});
+
+export const SwitchTargetSchema = z.enum(["console", "communications", "both"]);
+
+export const AudioSettingsSchema = z.object({
+  switchTarget: SwitchTargetSchema,
+  devices: z.record(deviceId, DeviceMetaSchema),
+  presets: z.array(PresetSchema).max(50),
+});
+
+export const DisplaySettingsSchema = z.object({
+  monitorName: z.string().max(256).optional(),
+  fullscreen: z.boolean(),
+  alwaysOnTop: z.boolean(),
+  noActivate: z.boolean(),
+});
+
+export const SettingsSchema = z.object({
+  version: z.literal(1),
+  dashboard: DashboardSchema,
+  audio: AudioSettingsSchema,
+  display: DisplaySettingsSchema,
+});
+
+/** レイアウトのエクスポート形式（オーディオのデバイス ID などは含めない） */
+export const LayoutExportSchema = z.object({
+  kind: z.literal("touchdesk-layout"),
+  version: z.literal(1),
+  dashboard: DashboardSchema,
+});
+
+export type Appearance = z.infer<typeof AppearanceSchema>;
+export type WidgetInstance = z.infer<typeof WidgetInstanceSchema>;
+export type Page = z.infer<typeof PageSchema>;
+export type GridSettings = z.infer<typeof GridSchema>;
+export type Dashboard = z.infer<typeof DashboardSchema>;
+export type DeviceMeta = z.infer<typeof DeviceMetaSchema>;
+export type Preset = z.infer<typeof PresetSchema>;
+export type SwitchTarget = z.infer<typeof SwitchTargetSchema>;
+export type AudioSettings = z.infer<typeof AudioSettingsSchema>;
+export type DisplaySettings = z.infer<typeof DisplaySettingsSchema>;
+export type Settings = z.infer<typeof SettingsSchema>;
