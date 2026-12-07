@@ -14,6 +14,10 @@ interface UiState {
   selectedWidgetId: string | null;
   panel: null | "display" | "presets" | "devices" | "calendar" | "discord";
   toasts: Toast[];
+  /** 画面に重なる UI（シート・メニュー）の数。埋め込みブラウザはその間隠す（ネイティブ表示は HTML より手前に出るため） */
+  overlays: number;
+  pushOverlay(): void;
+  popOverlay(): void;
   setEditMode(v: boolean): void;
   select(id: string | null): void;
   openPanel(p: UiState["panel"]): void;
@@ -28,6 +32,9 @@ export const useUi = create<UiState>((set, get) => ({
   selectedWidgetId: null,
   panel: null,
   toasts: [],
+  overlays: 0,
+  pushOverlay: () => set((s) => ({ overlays: s.overlays + 1 })),
+  popOverlay: () => set((s) => ({ overlays: Math.max(0, s.overlays - 1) })),
   setEditMode: (v) => set({ editMode: v, selectedWidgetId: v ? get().selectedWidgetId : null }),
   select: (id) => set({ selectedWidgetId: id }),
   openPanel: (p) => set({ panel: p }),

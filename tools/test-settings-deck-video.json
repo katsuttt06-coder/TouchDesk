@@ -39,26 +39,6 @@
             "appearance": {}
           },
           {
-            "id": "tw1",
-            "type": "video",
-            "title": "Twitch 埋め込みテスト",
-            "layout": {
-              "x": 8,
-              "y": 0,
-              "w": 4,
-              "h": 3
-            },
-            "settings": {
-              "input": "twitch.tv/twitchgaming",
-              "prefer": "twitch",
-              "mode": "embed",
-              "muted": true,
-              "loadOnStart": true,
-              "windowOnTop": false
-            },
-            "appearance": {}
-          },
-          {
             "id": "clk",
             "type": "clock",
             "layout": {
@@ -68,6 +48,21 @@
               "h": 3
             },
             "settings": {},
+            "appearance": {}
+          },
+          {
+            "id": "web1",
+            "type": "browser",
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "w": 4,
+              "h": 6
+            },
+            "settings": {
+              "home": "https://www.youtube.com/",
+              "showToolbar": true
+            },
             "appearance": {}
           }
         ]

@@ -1,13 +1,14 @@
 // 通常モードの操作メニュー・ページ切替・トースト
 import { CalendarDays, Headphones, Layers, LayoutGrid, Maximize, Menu, Minimize, Monitor, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
-import { Button, cx } from "./ui";
+import { Button, cx, useOverlay } from "./ui";
 import { useSettings } from "../store/settings";
 import { useUi } from "../store/ui";
 import { applyDisplaySettings } from "../lib/display";
 
 export function FloatingMenu() {
   const [open, setOpen] = useState(false);
+  useOverlay(open);
   const { setEditMode, openPanel } = useUi();
   const display = useSettings((s) => s.settings.display);
   const updateDisplay = useSettings((s) => s.updateDisplay);

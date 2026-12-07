@@ -340,3 +340,27 @@ export const nativeActions = {
   launcherRun: (id: string) => invoke<void>("launcher_run", { id }),
   videoOpenWindow: (url: string, title: string, alwaysOnTop: boolean) => invoke<void>("video_open_window", { url, title, alwaysOnTop }),
 };
+
+// ---------- 埋め込みブラウザ（子 Webview） ----------
+export interface BrowserBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface BrowserEvent {
+  id: string;
+  url: string | null;
+  title: string | null;
+  loading: boolean | null;
+}
+export const nativeBrowser = {
+  open: (id: string, url: string, bounds: BrowserBounds, visible: boolean) => invoke<void>("browser_open", { id, url, bounds, visible }),
+  setBounds: (id: string, bounds: BrowserBounds, visible: boolean) => invoke<void>("browser_set_bounds", { id, bounds, visible }),
+  command: (id: string, command: "back" | "forward" | "reload" | "navigate", url?: string) => invoke<void>("browser_command", { id, command, url: url ?? null }),
+  close: (id: string) => invoke<void>("browser_close", { id }),
+  async subscribe(cb: (e: BrowserEvent) => void) {
+    const { listen } = await import("@tauri-apps/api/event");
+    return listen<BrowserEvent>("browser://event", (e) => cb(e.payload));
+  },
+};

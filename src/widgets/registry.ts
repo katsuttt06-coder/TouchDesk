@@ -7,9 +7,10 @@ import { calendarWidget } from "./calendar";
 import { discordWidget } from "./discord";
 import { deckWidget } from "./deck";
 import { videoWidget } from "./video";
+import { browserWidget } from "./browser";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const all: WidgetDefinition<any>[] = [audioOutputWidget, audioInputWidget, audioPresetsWidget, cpuWidget, gpuWidget, memoryWidget, calendarWidget, discordWidget, deckWidget, videoWidget, clockWidget];
+const all: WidgetDefinition<any>[] = [audioOutputWidget, audioInputWidget, audioPresetsWidget, cpuWidget, gpuWidget, memoryWidget, calendarWidget, discordWidget, deckWidget, browserWidget, videoWidget, clockWidget];
 
 const byType = new Map(all.map((d) => [d.type, d]));
 

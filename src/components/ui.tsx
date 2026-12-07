@@ -3,6 +3,7 @@ import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { ICONS } from "../lib/icons";
+import { useUi } from "../store/ui";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -171,7 +172,17 @@ export function Slider({ value, onChange, disabled, label, accent }: { value: nu
   );
 }
 
+/** 表示中は埋め込みブラウザを隠す */
+export function useOverlay(active = true) {
+  useEffect(() => {
+    if (!active) return;
+    useUi.getState().pushOverlay();
+    return () => useUi.getState().popOverlay();
+  }, [active]);
+}
+
 export function Sheet({ title, onClose, children, wide }: { title: string; onClose(): void; children: ReactNode; wide?: boolean }) {
+  useOverlay();
   // ウィジェット内から開いても画面全体に出すため body に描画する（グリッドの transform の影響を受けない）
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-stretch justify-end bg-black/60" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>

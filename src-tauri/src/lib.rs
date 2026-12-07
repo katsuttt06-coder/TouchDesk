@@ -3,6 +3,7 @@
 
 mod actions;
 mod audio;
+mod browser;
 mod calendar;
 mod discord;
 mod display;
@@ -73,6 +74,10 @@ pub fn run() {
             actions::launcher_remove,
             actions::launcher_run,
             video::video_open_window,
+            browser::browser_open,
+            browser::browser_set_bounds,
+            browser::browser_command,
+            browser::browser_close,
             settings::settings_load,
             settings::settings_save,
             settings::layout_export,
