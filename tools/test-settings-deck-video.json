@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "dashboard": {
+    "pages": [
+      {
+        "id": "p_mon",
+        "name": "ボタン・動画テスト",
+        "widgets": [
+          {
+            "id": "deck1",
+            "type": "deck",
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 3
+            },
+            "settings": {},
+            "appearance": {}
+          },
+          {
+            "id": "yt1",
+            "type": "video",
+            "title": "YouTube 埋め込みテスト",
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "w": 4,
+              "h": 3
+            },
+            "settings": {
+              "input": "https://www.youtube.com/watch?v=jfKfPfyJRdk",
+              "prefer": "youtube",
+              "mode": "embed",
+              "muted": true,
+              "loadOnStart": true,
+              "windowOnTop": false
+            },
+            "appearance": {}
+          },
+          {
+            "id": "tw1",
+            "type": "video",
+            "title": "Twitch 埋め込みテスト",
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "w": 4,
+              "h": 3
+            },
+            "settings": {
+              "input": "twitch.tv/twitchgaming",
+              "prefer": "twitch",
+              "mode": "embed",
+              "muted": true,
+              "loadOnStart": true,
+              "windowOnTop": false
+            },
+            "appearance": {}
+          },
+          {
+            "id": "clk",
+            "type": "clock",
+            "layout": {
+              "x": 0,
+              "y": 3,
+              "w": 4,
+              "h": 3
+            },
+            "settings": {},
+            "appearance": {}
+          }
+        ]
+      }
+    ],
+    "activePageId": "p_mon",
+    "grid": {
+      "cols": 12,
+      "rows": 6,
+      "gap": 10
+    },
+    "background": {
+      "color": "#0b0c0f"
+    }
+  },
+  "audio": {
+    "switchTarget": "both",
+    "devices": {},
+    "presets": []
+  },
+  "display": {
+    "fullscreen": false,
+    "alwaysOnTop": false,
+    "noActivate": false
+  },
+  "sensors": {
+    "intervalMs": 1000,
+    "historySec": 60
+  }
+}
