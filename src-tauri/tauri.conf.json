@@ -21,11 +21,12 @@
         "decorations": true,
         "resizable": true,
         "visible": true,
-        "backgroundColor": "#0b0c0f"
+        "backgroundColor": "#0b0c0f",
+        "useHttpsScheme": true
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: blob: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.twitch.tv"
+      "csp": "default-src 'self'; img-src 'self' data: blob: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost https://ipc.localhost; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.twitch.tv"
     }
   },
   "bundle": {
