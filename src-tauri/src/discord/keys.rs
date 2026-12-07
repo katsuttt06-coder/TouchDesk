@@ -39,6 +39,24 @@ fn key_vk(name: &str) -> Option<u16> {
         "END" => 0x23,
         "PAGEUP" => 0x21,
         "PAGEDOWN" => 0x22,
+        "SPACE" => 0x20,
+        "ENTER" => 0x0D,
+        "TAB" => 0x09,
+        "ESC" | "ESCAPE" => 0x1B,
+        "BACKSPACE" => 0x08,
+        "DELETE" => 0x2E,
+        "UP" => 0x26,
+        "DOWN" => 0x28,
+        "LEFT" => 0x25,
+        "RIGHT" => 0x27,
+        "PRINTSCREEN" => 0x2C,
+        "MEDIAPLAYPAUSE" => 0xB3,
+        "MEDIANEXT" => 0xB0,
+        "MEDIAPREV" => 0xB1,
+        "MEDIASTOP" => 0xB2,
+        "VOLUMEMUTE" => 0xAD,
+        "VOLUMEDOWN" => 0xAE,
+        "VOLUMEUP" => 0xAF,
         _ => return None,
     })
 }
@@ -61,9 +79,10 @@ pub fn parse(s: &str) -> AppResult<Combo> {
             _ => return Err(err("修飾キーは Ctrl / Shift / Alt / Win のみ使えます")),
         }
     }
-    c.vk = key_vk(key).ok_or_else(|| err("使用できないキーです（A〜Z・0〜9・F1〜F24 など）"))?;
+    c.vk = key_vk(key).ok_or_else(|| err("使用できないキーです（A〜Z・0〜9・F1〜F24・矢印・メディアキーなど）"))?;
     let has_mod = c.ctrl || c.alt || c.win || c.shift;
-    let special = (0x7C..=0x87).contains(&c.vk) || matches!(c.vk, 0x13 | 0x91); // F13-F24, Pause, ScrollLock
+    // F13-F24, Pause, ScrollLock, メディア・音量キーは単独で可
+    let special = (0x7C..=0x87).contains(&c.vk) || (0xAD..=0xB3).contains(&c.vk) || matches!(c.vk, 0x13 | 0x91);
     if !has_mod && !special {
         return Err(err("ゲームなどへの誤入力を防ぐため、修飾キー（Ctrl など）と組み合わせてください"));
     }
@@ -76,14 +95,17 @@ pub fn parse(s: &str) -> AppResult<Combo> {
 #[cfg(windows)]
 pub fn send(c: &Combo) -> AppResult<()> {
     use windows::Win32::UI::Input::KeyboardAndMouse::{
-        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VIRTUAL_KEY,
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, VIRTUAL_KEY,
         VK_CONTROL, VK_LWIN, VK_MENU, VK_SHIFT,
     };
-    let key = |vk: VIRTUAL_KEY, up: bool| INPUT {
-        r#type: INPUT_KEYBOARD,
-        Anonymous: INPUT_0 {
-            ki: KEYBDINPUT { wVk: vk, wScan: 0, dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) }, time: 0, dwExtraInfo: 0 },
-        },
+    // 矢印・Insert/Delete・Home/End・PageUp/Down・メディアキーは拡張キー
+    let extended = |vk: u16| matches!(vk, 0x21..=0x28 | 0x2D | 0x2E | 0xAD..=0xB3);
+    let key = |vk: VIRTUAL_KEY, up: bool| {
+        let mut f = if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) };
+        if extended(vk.0) {
+            f |= KEYEVENTF_EXTENDEDKEY;
+        }
+        INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: vk, wScan: 0, dwFlags: f, time: 0, dwExtraInfo: 0 } } }
     };
     let mut mods = Vec::new();
     if c.ctrl { mods.push(VK_CONTROL); }
@@ -117,7 +139,10 @@ mod tests {
         assert!(parse("M").is_err()); // 修飾キーなしの文字は禁止
         assert!(parse("Ctrl+Alt+Delete").is_err());
         assert!(parse("Hyper+M").is_err());
-        assert!(parse("Ctrl+Enter").is_err());
+        assert!(parse("Ctrl+Insert2").is_err());
+        assert_eq!(parse("Ctrl+Enter").unwrap().vk, 0x0D);
+        assert_eq!(parse("MediaPlayPause").unwrap().vk, 0xB3); // メディアキーは単独で可
+        assert!(parse("Space").is_err());
         assert!(parse("").is_err());
     }
 }

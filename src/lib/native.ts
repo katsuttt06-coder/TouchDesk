@@ -322,3 +322,21 @@ export const unavailableDiscord: DiscordBackend = {
   setClient: unsupported,
   subscribe: async () => () => {},
 };
+
+// ---------- ボタン操作・アプリ起動・動画ウィンドウ ----------
+export interface LaunchTarget {
+  id: string;
+  name: string;
+  path: string;
+}
+
+export const nativeActions = {
+  openUrl: (url: string) => invoke<void>("action_open_url", { url }),
+  sendKeys: (combo: string) => invoke<void>("action_send_keys", { combo }),
+  validateKeys: (combo: string) => invoke<void>("action_validate_keys", { combo }),
+  launcherList: () => invoke<LaunchTarget[]>("launcher_list"),
+  launcherAdd: () => invoke<LaunchTarget | null>("launcher_add"),
+  launcherRemove: (id: string) => invoke<void>("launcher_remove", { id }),
+  launcherRun: (id: string) => invoke<void>("launcher_run", { id }),
+  videoOpenWindow: (url: string, title: string, alwaysOnTop: boolean) => invoke<void>("video_open_window", { url, title, alwaysOnTop }),
+};

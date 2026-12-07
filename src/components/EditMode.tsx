@@ -59,7 +59,6 @@ export function WidgetPalette() {
           </span>
         </button>
       ))}
-      <p className="mt-2 text-[11px] leading-relaxed text-zinc-600">カレンダー・Discord は今後のフェーズで追加予定です。</p>
     </aside>
   );
 }

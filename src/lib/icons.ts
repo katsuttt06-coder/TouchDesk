@@ -1,6 +1,8 @@
 import {
   AudioLines, Bluetooth, Briefcase, Cable, Film, Gamepad2, Headphones, Headset, Laptop, Mic, MicVocal, Monitor,
-  Moon, Music, Radio, Speaker, Tv, Usb, Volume2, Zap, type LucideIcon,
+  Moon, Music, Radio, Speaker, Tv, Usb, Volume2, Zap, Globe, Play, Pause, SkipForward, SkipBack, Camera, Video,
+  MessageSquare, Rocket, Folder, Calendar, Keyboard, Sun, Star, Home, Code, Clapperboard,
+  type LucideIcon,
 } from "lucide-react";
 
 /** ユーザーが選べるアイコン（設定には名前で保存） */
@@ -25,6 +27,23 @@ export const ICONS: Record<string, LucideIcon> = {
   moon: Moon,
   zap: Zap,
   volume: Volume2,
+  globe: Globe,
+  play: Play,
+  pause: Pause,
+  next: SkipForward,
+  prev: SkipBack,
+  camera: Camera,
+  video: Video,
+  message: MessageSquare,
+  rocket: Rocket,
+  folder: Folder,
+  calendar: Calendar,
+  keyboard: Keyboard,
+  sun: Sun,
+  star: Star,
+  home: Home,
+  code: Code,
+  clapperboard: Clapperboard,
 };
 
 export function iconByName(name: string | undefined, fallback: LucideIcon): LucideIcon {

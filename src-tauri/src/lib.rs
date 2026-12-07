@@ -1,6 +1,7 @@
 //! TouchDesk のネイティブ層。
 //! 各機能は独立したモジュールに分け、1 機能の失敗がアプリ全体を止めないようにする。
 
+mod actions;
 mod audio;
 mod calendar;
 mod discord;
@@ -11,6 +12,7 @@ mod secrets;
 mod settings;
 mod shell;
 mod validate;
+mod video;
 
 use std::sync::Arc;
 use tauri::{Emitter, Manager};
@@ -19,6 +21,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(calendar::CalendarState::default())
+        .manage(actions::LauncherState::default())
         .setup(|app| {
             let handle = app.handle().clone();
             let notify: audio::Notify = Arc::new(move |event: audio::AudioEvent| {
@@ -62,6 +65,14 @@ pub fn run() {
             discord::discord_validate_keys,
             discord::discord_rpc,
             discord::discord_set_client,
+            actions::action_open_url,
+            actions::action_send_keys,
+            actions::action_validate_keys,
+            actions::launcher_list,
+            actions::launcher_add,
+            actions::launcher_remove,
+            actions::launcher_run,
+            video::video_open_window,
             settings::settings_load,
             settings::settings_save,
             settings::layout_export,
