@@ -18,7 +18,7 @@ export function FloatingMenu() {
     </button>
   );
   return (
-    <div className="fixed bottom-3 right-3 z-30 flex flex-col items-end gap-2">
+    <div data-float-ui className="fixed bottom-3 right-3 z-30 flex flex-col items-end gap-2">
       {open && (
         <div className="w-60 rounded-2xl border border-white/10 bg-zinc-900/95 p-1 shadow-2xl backdrop-blur">
           {item(<LayoutGrid size={18} />, "レイアウトを編集", () => setEditMode(true))}
@@ -46,7 +46,7 @@ export function PageDots() {
   const setActivePage = useSettings((s) => s.setActivePage);
   if (d.pages.length < 2) return null;
   return (
-    <div className="fixed bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full bg-black/40 px-2 backdrop-blur">
+    <div data-float-ui className="fixed bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full bg-black/40 px-2 backdrop-blur">
       {d.pages.map((p) => (
         <button key={p.id} type="button" aria-label={p.name} onClick={() => setActivePage(p.id)} className="flex h-11 w-11 items-center justify-center">
           <span className={cx("h-2.5 rounded-full transition-all", p.id === d.activePageId ? "w-6 bg-[var(--accent)]" : "w-2.5 bg-white/30")} />

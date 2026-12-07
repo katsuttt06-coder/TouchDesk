@@ -48,7 +48,13 @@ export const browserWidget = defineWidget<S>({
       let alive = true;
       const rect = () => {
         const r = el.getBoundingClientRect();
-        return { x: Math.round(r.left), y: Math.round(r.top), width: Math.max(1, Math.round(r.width)), height: Math.max(1, Math.round(r.height)) };
+        // ネイティブのブラウザは HTML より手前に出るため、メニューボタン・ページ切替と重なる場合は下端をその上で止める
+        let bottom = r.bottom;
+        document.querySelectorAll<HTMLElement>("[data-float-ui]").forEach((f) => {
+          const b = f.getBoundingClientRect();
+          if (b.width && b.left < r.right && b.right > r.left && b.top < bottom && b.bottom > r.top) bottom = Math.min(bottom, b.top - 4);
+        });
+        return { x: Math.round(r.left), y: Math.round(r.top), width: Math.max(1, Math.round(r.width)), height: Math.max(1, Math.round(bottom - r.top)) };
       };
       const sync = () => {
         if (!alive) return;
