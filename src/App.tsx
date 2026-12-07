@@ -10,7 +10,7 @@ import { DiscordPanel } from "./components/DiscordPanel";
 import { useSettings } from "./store/settings";
 import { useAudio } from "./store/audio";
 import { useUi } from "./store/ui";
-import { applyDisplaySettings, syncNoActivate } from "./lib/display";
+import { applyDisplaySettings, syncNoActivate, uiAllowsNoActivate } from "./lib/display";
 import { useSensorController } from "./lib/useSensorController";
 import { useCalendarController, useDiscordController } from "./lib/useIntegrations";
 
@@ -19,6 +19,7 @@ export default function App() {
   const background = useSettings((s) => s.settings.dashboard.background.color);
   const editMode = useUi((s) => s.editMode);
   const panel = useUi((s) => s.panel);
+  const keyboardMode = useUi((s) => s.keyboardMode);
   const openPanel = useUi((s) => s.openPanel);
   const backendKind = useAudio((s) => s.backend.kind);
   useSensorController(loaded);
@@ -38,8 +39,8 @@ export default function App() {
   // 編集モード・設定パネル表示中は文字入力ができるよう非アクティブ化を解除
   useEffect(() => {
     if (!loaded) return;
-    void syncNoActivate(useSettings.getState().settings.display.noActivate && !editMode && panel === null);
-  }, [editMode, loaded, panel]);
+    void syncNoActivate(useSettings.getState().settings.display.noActivate && uiAllowsNoActivate());
+  }, [editMode, loaded, panel, keyboardMode]);
 
   // Esc で全画面解除（ウィンドウにフォーカスがある場合）
   useEffect(() => {

@@ -55,7 +55,7 @@ export function createDefaultSettings(width: number, height: number): Settings {
       devices: {},
       presets: [],
     },
-    display: { fullscreen: false, alwaysOnTop: false, noActivate: false },
+    display: { fullscreen: false, alwaysOnTop: false, noActivate: true },
     sensors: { ...DEFAULT_SENSOR_SETTINGS },
     calendar: { ...DEFAULT_CALENDAR_SETTINGS, calendars: [] },
     discord: { keys: { ...DEFAULT_DISCORD_SETTINGS.keys } },

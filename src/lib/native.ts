@@ -182,6 +182,7 @@ export const native = {
   applyDisplay: (req: { monitorName?: string; fullscreen: boolean; alwaysOnTop: boolean }) =>
     invoke<DisplayResult>("display_apply", { req }),
   setNoActivate: (enabled: boolean) => invoke<boolean>("display_set_no_activate", { enabled }),
+  focusForInput: () => invoke<void>("display_focus_for_input"),
 };
 
 // ---------- カレンダー（Google。将来 Outlook / ICS を同じ形で追加） ----------
@@ -357,7 +358,7 @@ export interface BrowserEvent {
 export const nativeBrowser = {
   open: (id: string, url: string, bounds: BrowserBounds, visible: boolean) => invoke<void>("browser_open", { id, url, bounds, visible }),
   setBounds: (id: string, bounds: BrowserBounds, visible: boolean) => invoke<void>("browser_set_bounds", { id, bounds, visible }),
-  command: (id: string, command: "back" | "forward" | "reload" | "navigate", url?: string) => invoke<void>("browser_command", { id, command, url: url ?? null }),
+  command: (id: string, command: "back" | "forward" | "reload" | "navigate" | "focus", url?: string) => invoke<void>("browser_command", { id, command, url: url ?? null }),
   close: (id: string) => invoke<void>("browser_close", { id }),
   async subscribe(cb: (e: BrowserEvent) => void) {
     const { listen } = await import("@tauri-apps/api/event");

@@ -16,6 +16,9 @@ interface UiState {
   toasts: Toast[];
   /** 画面に重なる UI（シート・メニュー）の数。埋め込みブラウザはその間隠す（ネイティブ表示は HTML より手前に出るため） */
   overlays: number;
+  /** ブラウザなどで文字入力するため、一時的に「アクティブを奪わない」を解除している */
+  keyboardMode: boolean;
+  setKeyboardMode(v: boolean): void;
   pushOverlay(): void;
   popOverlay(): void;
   setEditMode(v: boolean): void;
@@ -33,6 +36,8 @@ export const useUi = create<UiState>((set, get) => ({
   panel: null,
   toasts: [],
   overlays: 0,
+  keyboardMode: false,
+  setKeyboardMode: (v) => set({ keyboardMode: v }),
   pushOverlay: () => set((s) => ({ overlays: s.overlays + 1 })),
   popOverlay: () => set((s) => ({ overlays: Math.max(0, s.overlays - 1) })),
   setEditMode: (v) => set({ editMode: v, selectedWidgetId: v ? get().selectedWidgetId : null }),

@@ -1,9 +1,11 @@
-import { ArrowLeft, ArrowRight, ExternalLink, Globe, Home, Loader2, RotateCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Globe, Home, Keyboard, Loader2, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { defineWidget } from "../types";
 import { Button, Field, Toggle, inputClass } from "../../components/ui";
-import { errorMessage, isTauri, nativeActions, nativeBrowser } from "../../lib/native";
+import { errorMessage, isTauri, native as nativeApi, nativeActions, nativeBrowser } from "../../lib/native";
+import { syncNoActivate } from "../../lib/display";
+import { useSettings } from "../../store/settings";
 import { useUi, toast } from "../../store/ui";
 
 const schema = z.object({
@@ -32,6 +34,8 @@ export const browserWidget = defineWidget<S>({
   Component({ instance, settings, editMode }) {
     const slot = useRef<HTMLDivElement>(null);
     const overlays = useUi((s) => s.overlays);
+    const keyboardMode = useUi((s) => s.keyboardMode);
+    const noActivate = useSettings((s) => s.settings.display.noActivate);
     const [title, setTitle] = useState<string | null>(null);
     const [url, setUrl] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
@@ -105,6 +109,17 @@ export const browserWidget = defineWidget<S>({
       };
     }, [native, id]);
 
+    // キーボード入力モード: 一時的にアクティブ化を許可し、このブラウザにフォーカスを渡す
+    const toggleKeyboard = async () => {
+      const ui = useUi.getState();
+      if (ui.keyboardMode) return ui.setKeyboardMode(false);
+      ui.setKeyboardMode(true);
+      await syncNoActivate(false);
+      await nativeApi.focusForInput().catch(() => {});
+      await nativeBrowser.command(id, "focus").catch(() => {});
+    };
+    useEffect(() => () => useUi.getState().setKeyboardMode(false), []);
+
     const cmd = (c: "back" | "forward" | "reload" | "navigate", u?: string) => nativeBrowser.command(id, c, u).catch((e) => toast({ kind: "error", title: "操作できませんでした", lines: [errorMessage(e)] }));
 
     if (!native)
@@ -123,6 +138,11 @@ export const browserWidget = defineWidget<S>({
             <Button variant="ghost" title="進む" onClick={() => void cmd("forward")}><ArrowRight size={18} /></Button>
             <Button variant="ghost" title="再読み込み" onClick={() => void cmd("reload")}>{loading ? <Loader2 size={18} className="animate-spin" /> : <RotateCw size={18} />}</Button>
             <Button variant="ghost" title="ホーム" onClick={() => void cmd("navigate", settings.home)}><Home size={18} /></Button>
+            {noActivate && (
+              <Button variant="ghost" title={keyboardMode ? "キーボード入力を終える" : "キーボードで入力する"} active={keyboardMode} onClick={() => void toggleKeyboard()}>
+                <Keyboard size={18} />
+              </Button>
+            )}
             <span className="min-w-0 flex-1 truncate px-1 text-xs text-zinc-400">{title ?? url ?? settings.home}</span>
             <Button variant="ghost" title="既定のブラウザで開く" onClick={() => nativeActions.openUrl(url ?? settings.home).catch((e) => toast({ kind: "error", title: "開けませんでした", lines: [errorMessage(e)] }))}><ExternalLink size={18} /></Button>
           </div>
@@ -152,7 +172,7 @@ export const browserWidget = defineWidget<S>({
         </div>
         <Toggle label="ツールバー（戻る・進む・再読み込み）" checked={settings.showToolbar} onChange={(showToolbar) => onChange({ ...settings, showToolbar })} />
         <p className="text-xs text-zinc-400">
-          ログインすると状態は次回も保持されます。文字入力（検索など）をするには、表示設定の「フォーカスを奪わない」を OFF にしてください。編集モードやメニューを開いている間はブラウザを隠します。https のページのみ表示できます。
+          ログインすると状態は次回も保持されます。「タッチしてもアクティブにしない」が ON のときは、ツールバーのキーボードボタンを押してから文字を入力してください（もう一度押すと元に戻ります）。編集モードやメニューを開いている間はブラウザを隠します。https のページのみ表示できます。
         </p>
       </div>
     );

@@ -117,6 +117,7 @@ pub async fn browser_command<R: Runtime>(app: AppHandle<R>, id: String, command:
         "back" => w.eval("history.back()").map_err(os),
         "forward" => w.eval("history.forward()").map_err(os),
         "reload" => w.reload().map_err(os),
+        "focus" => w.set_focus().map_err(os),
         "navigate" => {
             let u = validate_web_url(url.as_deref().unwrap_or(""))?;
             w.navigate(u).map_err(os)

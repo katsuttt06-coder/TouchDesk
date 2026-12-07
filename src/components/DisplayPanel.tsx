@@ -65,8 +65,8 @@ export function DisplayPanel({ onClose }: { onClose(): void }) {
           <Toggle label="ボーダーレス全画面" description="通常モードでも画面右下のメニューから解除できます" checked={display.fullscreen} onChange={(v) => void apply({ fullscreen: v })} />
           <Toggle label="常に最前面に表示" checked={display.alwaysOnTop} onChange={(v) => void apply({ alwaysOnTop: v })} />
           <Toggle
-            label="タッチしてもフォーカスを奪わない"
-            description="メインモニターのゲームからフォーカスを移さないようにします（通常モードのみ。実機での効果は未検証）"
+            label="タッチしてもアクティブにしない"
+            description="タッチ・クリックしても、ゲームなど今使っているアプリからフォーカスを移しません（通常モードのみ）。ブラウザで文字を入力するときはツールバーのキーボードボタンを押してください"
             checked={display.noActivate}
             onChange={(v) => void apply({ noActivate: v })}
           />

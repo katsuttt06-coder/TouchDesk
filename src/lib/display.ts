@@ -14,7 +14,13 @@ export async function applyDisplaySettings(d: DisplaySettings): Promise<void> {
   } catch (e) {
     toast({ kind: "error", title: "表示設定を適用できませんでした", lines: [errorMessage(e)] });
   }
-  await syncNoActivate(d.noActivate && !useUi.getState().editMode);
+  await syncNoActivate(d.noActivate && uiAllowsNoActivate());
+}
+
+/** 文字入力が必要な状態（編集モード・設定画面・キーボード入力モード）では非アクティブ化しない */
+export function uiAllowsNoActivate(): boolean {
+  const u = useUi.getState();
+  return !u.editMode && u.panel === null && !u.keyboardMode;
 }
 
 /** 編集モード中は文字入力のため必ず解除する */

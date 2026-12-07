@@ -51,6 +51,7 @@ pub fn run() {
             display::display_list_monitors,
             display::display_apply,
             display::display_set_no_activate,
+            display::display_focus_for_input,
             sensors::sensors_configure,
             sensors::sensors_latest,
             calendar::calendar_status,

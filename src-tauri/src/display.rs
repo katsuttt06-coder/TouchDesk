@@ -121,35 +121,78 @@ pub fn display_apply<R: Runtime>(window: WebviewWindow<R>, req: DisplayRequest) 
     })
 }
 
-/// 通常操作モードでタッチしてもウィンドウをアクティブにしない（メインモニターのゲームからフォーカスを奪わない）。
-/// 編集モードでは文字入力のため false にする。
-/// ※ WebView2 での効果は Windows 実機で未検証。
+/// 通常操作モードでタッチ・クリックしてもウィンドウをアクティブにしない（メインモニターのゲームなどからフォーカスを奪わない）。
+/// - WS_EX_NOACTIVATE に加え、ウィンドウをサブクラス化して WM_MOUSEACTIVATE / WM_POINTERACTIVATE（タッチ・ペン）に
+///   「アクティブにしない」を返す。WebView2 の子ウィンドウへの入力もこのメッセージが親に回ってくる
+/// - 編集モード・設定画面・キーボード入力モードでは文字入力のため false にする
 #[tauri::command]
 pub fn display_set_no_activate<R: Runtime>(window: WebviewWindow<R>, enabled: bool) -> AppResult<bool> {
     #[cfg(windows)]
     {
-        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-        use windows::Win32::Foundation::HWND;
-        use windows::Win32::UI::WindowsAndMessaging::{
-            GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_NOACTIVATE,
-        };
-        let handle = window.window_handle().map_err(|e| AppError::Os(e.to_string()))?;
-        let RawWindowHandle::Win32(h) = handle.as_raw() else {
-            return Err(AppError::Unsupported("Win32 ウィンドウではありません".into()));
-        };
-        let hwnd = HWND(h.hwnd.get() as *mut core::ffi::c_void);
-        unsafe {
-            let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-            let flag = WS_EX_NOACTIVATE.0 as isize;
-            let new = if enabled { ex | flag } else { ex & !flag };
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, new);
-            let now = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-            Ok((now & flag) != 0)
-        }
+        let hwnd = hwnd_of(&window)?;
+        Ok(no_activate::set(hwnd, enabled))
     }
     #[cfg(not(windows))]
     {
         let _ = (window, enabled);
         Err(AppError::Unsupported("Windows 以外では利用できません".into()))
+    }
+}
+
+/// キーボード入力のため、一時的にウィンドウを前面にしてフォーカスを与える（非アクティブ化は呼び出し側で解除済みのこと）
+#[tauri::command]
+pub fn display_focus_for_input<R: Runtime>(window: WebviewWindow<R>) -> AppResult<()> {
+    window.set_focus().map_err(|e| AppError::Os(e.to_string()))
+}
+
+#[cfg(windows)]
+fn hwnd_of<R: Runtime>(window: &WebviewWindow<R>) -> AppResult<windows::Win32::Foundation::HWND> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    let handle = window.window_handle().map_err(|e| AppError::Os(e.to_string()))?;
+    let RawWindowHandle::Win32(h) = handle.as_raw() else {
+        return Err(AppError::Unsupported("Win32 ウィンドウではありません".into()));
+    };
+    Ok(windows::Win32::Foundation::HWND(h.hwnd.get() as *mut core::ffi::c_void))
+}
+
+#[cfg(windows)]
+mod no_activate {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+    use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
+    use windows::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_NOACTIVATE};
+
+    const WM_MOUSEACTIVATE: u32 = 0x0021;
+    const MA_NOACTIVATE: isize = 3;
+    const WM_POINTERACTIVATE: u32 = 0x024B;
+    const PA_NOACTIVATE: isize = 3;
+    const SUBCLASS_ID: usize = 0x7444; // "TD"
+
+    static ENABLED: AtomicBool = AtomicBool::new(false);
+    static INSTALLED: AtomicBool = AtomicBool::new(false);
+
+    unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM, _id: usize, _data: usize) -> LRESULT {
+        if ENABLED.load(Ordering::Relaxed) {
+            match msg {
+                WM_MOUSEACTIVATE => return LRESULT(MA_NOACTIVATE),
+                WM_POINTERACTIVATE => return LRESULT(PA_NOACTIVATE),
+                _ => {}
+            }
+        }
+        DefSubclassProc(hwnd, msg, wp, lp)
+    }
+
+    pub fn set(hwnd: HWND, enabled: bool) -> bool {
+        ENABLED.store(enabled, Ordering::Relaxed);
+        unsafe {
+            if !INSTALLED.swap(true, Ordering::SeqCst) && !SetWindowSubclass(hwnd, Some(proc), SUBCLASS_ID, 0).as_bool() {
+                INSTALLED.store(false, Ordering::SeqCst);
+            }
+            let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            let flag = WS_EX_NOACTIVATE.0 as isize;
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, if enabled { ex | flag } else { ex & !flag });
+            let now = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            ((now & flag) != 0) == enabled
+        }
     }
 }
