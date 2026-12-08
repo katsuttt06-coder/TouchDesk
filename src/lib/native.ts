@@ -183,7 +183,16 @@ export const native = {
     invoke<DisplayResult>("display_apply", { req }),
   setNoActivate: (enabled: boolean) => invoke<boolean>("display_set_no_activate", { enabled }),
   focusForInput: () => invoke<void>("display_focus_for_input"),
+  setWindowEffect: (effect: WindowEffectKind) => invoke<WindowEffectResult>("display_set_window_effect", { effect }),
 };
+
+/** ウィンドウの背景効果（デスクトップを透かす）。none で解除 */
+export type WindowEffectKind = "none" | "blur" | "acrylic";
+export interface WindowEffectResult {
+  effect: WindowEffectKind;
+  /** OS 側から読み戻して確認できたか。null = 確認する手段がない */
+  verified: boolean | null;
+}
 
 // ---------- カレンダー（Google。将来 Outlook / ICS を同じ形で追加） ----------
 export interface CalendarStatus {

@@ -29,7 +29,7 @@ export function Button({
       onClick={onClick}
       className={cx(
         "no-drag inline-flex min-h-11 min-w-11 select-none items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors active:scale-[0.97] disabled:opacity-40",
-        variant === "default" && "bg-white/8 text-zinc-100 active:bg-white/15",
+        variant === "default" && "td-btn bg-white/8 text-zinc-100 active:bg-white/15",
         variant === "primary" && "bg-[var(--accent)] text-black active:brightness-110",
         variant === "danger" && "bg-red-500/15 text-red-300 active:bg-red-500/30",
         variant === "ghost" && "text-zinc-300 active:bg-white/10",
@@ -185,8 +185,8 @@ export function Sheet({ title, onClose, children, wide }: { title: string; onClo
   useOverlay();
   // ウィジェット内から開いても画面全体に出すため body に描画する（グリッドの transform の影響を受けない）
   return createPortal(
-    <div className="fixed inset-0 z-40 flex items-stretch justify-end bg-black/60" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={cx("flex h-full w-full flex-col border-l border-white/10 bg-zinc-950", wide ? "max-w-3xl" : "max-w-md")}>
+    <div className="td-scrim fixed inset-0 z-40 flex items-stretch justify-end bg-black/60" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={cx("td-sheet flex h-full w-full flex-col border-l border-white/10 bg-zinc-950", wide ? "max-w-3xl" : "max-w-md")}>
         <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2">
           <h2 className="flex-1 text-base font-semibold">{title}</h2>
           <Button variant="ghost" onClick={onClose} title="閉じる"><X size={20} /></Button>

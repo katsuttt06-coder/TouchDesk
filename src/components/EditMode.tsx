@@ -12,7 +12,7 @@ export function EditToolbar() {
   const active = d.pages.find((p) => p.id === d.activePageId) ?? d.pages[0];
   const [confirmPage, setConfirmPage] = useState(false);
   return (
-    <div className="flex h-14 shrink-0 items-center gap-2 overflow-x-auto border-b border-white/10 bg-zinc-950 px-3">
+    <div className="flex h-14 shrink-0 items-center gap-2 overflow-x-auto border-b border-white/10 bg-zinc-950 px-3 td-bar">
       <span className="mr-1 text-sm font-semibold text-[var(--accent)]">編集モード</span>
       <div className="flex items-center gap-1">
         {d.pages.map((p) => (
@@ -40,7 +40,7 @@ export function WidgetPalette() {
   const addWidget = useSettings((s) => s.addWidget);
   const select = useUi((s) => s.select);
   return (
-    <aside className="flex w-56 shrink-0 flex-col gap-2 overflow-y-auto border-r border-white/10 bg-zinc-950 p-3">
+    <aside className="flex w-56 shrink-0 flex-col gap-2 overflow-y-auto border-r border-white/10 bg-zinc-950 p-3 td-bar">
       <h3 className="text-xs text-zinc-400">ウィジェットを追加</h3>
       {listWidgetDefs().map((def) => (
         <button
@@ -73,14 +73,14 @@ export function WidgetInspector() {
 
   if (!w)
     return (
-      <aside className="flex w-80 shrink-0 items-center justify-center border-l border-white/10 bg-zinc-950 p-4 text-center text-sm text-zinc-500">
+      <aside className="flex w-80 shrink-0 items-center justify-center td-bar border-l border-white/10 bg-zinc-950 p-4 text-center text-sm text-zinc-500">
         ウィジェットをタップすると設定を表示します。ドラッグで移動、四隅のハンドルでサイズ変更できます。
       </aside>
     );
   const def = getWidgetDef(w.type);
   const a = w.appearance;
   return (
-    <aside className="flex w-80 shrink-0 flex-col border-l border-white/10 bg-zinc-950">
+    <aside className="td-bar flex w-80 shrink-0 flex-col border-l border-white/10 bg-zinc-950">
       <div className="flex items-center gap-2 border-b border-white/10 p-2">
         <span className="flex-1 truncate pl-2 text-sm font-semibold">{def?.displayName ?? w.type}</span>
         <Button variant="ghost" title="複製" onClick={() => { const id = duplicateWidget(w.id); if (id) select(id); }}><Copy size={18} /></Button>

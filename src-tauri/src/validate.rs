@@ -26,6 +26,16 @@ pub fn device_ids(ids: &[String]) -> AppResult<()> {
     ids.iter().try_for_each(|i| device_id(i))
 }
 
+/// ウィンドウの背景効果の種類
+pub fn window_effect(s: &str) -> AppResult<&'static str> {
+    match s {
+        "none" => Ok("none"),
+        "blur" => Ok("blur"),
+        "acrylic" => Ok("acrylic"),
+        _ => Err(AppError::InvalidInput("ウィンドウ効果の種類が不正です".into())),
+    }
+}
+
 /// 音量（0.0〜1.0）
 pub fn volume(v: f32) -> AppResult<f32> {
     if !v.is_finite() || !(0.0..=1.0).contains(&v) {
@@ -62,6 +72,15 @@ mod tests {
     fn accepts_real_endpoint_ids() {
         assert!(device_id("{0.0.0.00000000}.{8f0b5c2e-1234-4d6e-9abc-0123456789ab}").is_ok());
         assert!(device_id("{0.0.1.00000000}.{AABBCCDD-0000-1111-2222-333344445555}").is_ok());
+    }
+
+    #[test]
+    fn window_effect_kinds() {
+        assert_eq!(window_effect("blur").unwrap(), "blur");
+        assert_eq!(window_effect("acrylic").unwrap(), "acrylic");
+        assert_eq!(window_effect("none").unwrap(), "none");
+        assert!(window_effect("mica; rm").is_err());
+        assert!(window_effect("").is_err());
     }
 
     #[test]

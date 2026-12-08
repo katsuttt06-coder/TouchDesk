@@ -48,3 +48,136 @@ input, select, textarea { user-select: text; }
 /* スクロールバーを控えめに */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+/* ============================================================
+   テーマ
+   - classic: 従来の黒基調（.td-app の背景はダッシュボードの背景色）
+   - liquid-glass: 背景（グラデーション or デスクトップ）の上に、すりガラスのパネルを重ねる
+   Tailwind のユーティリティは @layer 内にあるため、ここ（レイヤー外）の指定が優先される
+   ============================================================ */
+.td-app { background: var(--dash-bg, #0b0c0f); }
+
+html[data-transparent="true"],
+html[data-transparent="true"] body,
+html[data-transparent="true"] #root { background: transparent; }
+
+/* 濃さ・ぼかしは設定値を html の style で上書きする */
+:root { --glass-tint: 0.35; --glass-blur: 24px; }
+
+[data-theme="liquid-glass"] {
+  /* ガラスの地の色（白を薄く重ねる）。tint が大きいほど暗く・不透明に */
+  --glass-fill: rgba(28, 30, 40, calc(var(--glass-tint) * 0.9));
+  --glass-sheen: rgba(255, 255, 255, calc(0.16 - var(--glass-tint) * 0.08));
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --glass-edge-soft: rgba(255, 255, 255, 0.07);
+  --wallpaper:
+    radial-gradient(60% 80% at 12% 18%, #2a6cf0 0%, transparent 60%),
+    radial-gradient(55% 70% at 88% 22%, #a43cf0 0%, transparent 62%),
+    radial-gradient(70% 70% at 60% 100%, #10b6a8 0%, transparent 60%),
+    linear-gradient(160deg, #0b1230, #120a26 55%, #04161c);
+}
+[data-theme="liquid-glass"][data-wallpaper="sunset"] {
+  --wallpaper:
+    radial-gradient(60% 80% at 15% 85%, #ff6a3d 0%, transparent 60%),
+    radial-gradient(55% 70% at 85% 15%, #d63c8f 0%, transparent 62%),
+    radial-gradient(60% 60% at 55% 45%, #ffb347 0%, transparent 55%),
+    linear-gradient(200deg, #2a0f3a, #3b1024 55%, #1a0c1c);
+}
+[data-theme="liquid-glass"][data-wallpaper="ocean"] {
+  --wallpaper:
+    radial-gradient(60% 80% at 20% 25%, #00a3ff 0%, transparent 60%),
+    radial-gradient(60% 70% at 85% 75%, #00d1b2 0%, transparent 60%),
+    radial-gradient(50% 50% at 60% 10%, #4f6bff 0%, transparent 55%),
+    linear-gradient(170deg, #031a33, #022b3d 55%, #021820);
+}
+[data-theme="liquid-glass"][data-wallpaper="graphite"] {
+  --wallpaper:
+    radial-gradient(60% 80% at 20% 20%, #5b6170 0%, transparent 60%),
+    radial-gradient(60% 70% at 85% 80%, #3a4152 0%, transparent 60%),
+    linear-gradient(160deg, #1b1d22, #0e0f12);
+}
+[data-theme="liquid-glass"][data-wallpaper="solid"] { --wallpaper: var(--dash-bg, #0b0c0f); }
+/* デスクトップを透かす: Windows 側でぼかし済みの背景に、うっすら暗色を重ねて文字を読みやすくする */
+[data-theme="liquid-glass"][data-transparent="true"] { --wallpaper: rgba(6, 8, 14, 0.18); }
+
+[data-theme="liquid-glass"] .td-app,
+[data-theme="liquid-glass"].td-preview { background: var(--wallpaper); }
+
+/* --- ガラスの共通表現 --- */
+[data-theme="liquid-glass"] .td-widget,
+[data-theme="liquid-glass"] .td-glass {
+  background:
+    linear-gradient(135deg, var(--glass-sheen), transparent 42%, rgba(255, 255, 255, 0.03) 70%, var(--glass-sheen)),
+    var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  border: 1px solid var(--glass-edge-soft);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-edge),          /* 上辺のハイライト */
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05), /* 下辺の照り返し */
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px -8px rgba(0, 0, 0, 0.45);
+}
+/* 光の反射（左上の照り）。中身より下に描く */
+[data-theme="liquid-glass"] .td-widget::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 10% -10%, rgba(255, 255, 255, 0.22), transparent 55%),
+    radial-gradient(80% 50% at 100% 120%, rgba(255, 255, 255, 0.06), transparent 60%);
+}
+/* ウィジェットごとに色を指定している場合は、その色をガラスに薄く混ぜる */
+[data-theme="liquid-glass"] .td-widget[data-tinted] {
+  background:
+    linear-gradient(135deg, var(--glass-sheen), transparent 42%, rgba(255, 255, 255, 0.03) 70%, var(--glass-sheen)),
+    var(--widget-tint);
+}
+[data-theme="liquid-glass"] .td-widget[data-borderless] { border-color: transparent; }
+
+/* シート（設定画面）・編集用パネル: 文字が多いので濃いめのガラス */
+[data-theme="liquid-glass"] .td-sheet,
+[data-theme="liquid-glass"] .td-bar {
+  background: rgba(18, 20, 28, calc(0.45 + var(--glass-tint) * 0.4));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 16px)) saturate(160%);
+  backdrop-filter: blur(calc(var(--glass-blur) + 16px)) saturate(160%);
+  border-color: var(--glass-edge-soft);
+}
+[data-theme="liquid-glass"] .td-sheet { box-shadow: inset 1px 0 0 0 var(--glass-edge), -20px 0 50px -20px rgba(0, 0, 0, 0.6); }
+[data-theme="liquid-glass"] .td-scrim { background: rgba(0, 0, 0, 0.25); }
+
+/* 浮いているメニュー・ページ切替・通知 */
+[data-theme="liquid-glass"] .td-float {
+  background: rgba(30, 32, 44, calc(0.3 + var(--glass-tint) * 0.4));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(180%);
+  backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(180%);
+  border: 1px solid var(--glass-edge-soft);
+  box-shadow: inset 0 1px 0 0 var(--glass-edge), 0 12px 32px -10px rgba(0, 0, 0, 0.55);
+}
+
+/* ボタン: 丸みのあるガラスの粒 */
+[data-theme="liquid-glass"] .td-btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+[data-theme="liquid-glass"] .td-btn:active { background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1)); }
+
+/* ウィジェット内の小さなカード（bg-white/5 など）も少し明るく縁取る */
+[data-theme="liquid-glass"] .td-widget .bg-white\/5 {
+  background-color: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+/* 文字の視認性: 明るい背景の上でも読めるよう、ごく薄い影 */
+[data-theme="liquid-glass"] .td-widget { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+
+/* OS の「透明効果を減らす」設定ではぼかしをやめて不透明にする */
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="liquid-glass"] .td-widget,
+  [data-theme="liquid-glass"] .td-glass,
+  [data-theme="liquid-glass"] .td-float,
+  [data-theme="liquid-glass"] .td-sheet,
+  [data-theme="liquid-glass"] .td-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background-color: rgba(24, 26, 34, 0.95); }
+}
