@@ -163,13 +163,15 @@ pub fn display_set_window_effect<R: Runtime>(window: WebviewWindow<R>, effect: S
     use tauri::window::{Color, Effect, EffectsBuilder};
     let kind = validate::window_effect(&effect)?;
     let os = |e: tauri::Error| AppError::Os(e.to_string());
+    // 効果を使うときはタイトルバーをダーク表示にして、白い文字・ボタンが透けた背景でも見えるようにする
+    let _ = window.set_theme(if kind == "none" { None } else { Some(tauri::Theme::Dark) });
     match kind {
         "none" => window.set_effects(None).map_err(os)?,
         k => {
             let e = if k == "blur" { Effect::Blur } else { Effect::Acrylic };
             // 薄い暗色を混ぜて文字を読みやすくする
             window
-                .set_effects(EffectsBuilder::new().effect(e).color(Color(12, 14, 22, 70)).build())
+                .set_effects(EffectsBuilder::new().effect(e).color(Color(10, 12, 20, 120)).build())
                 .map_err(os)?;
         }
     }

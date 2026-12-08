@@ -98,7 +98,8 @@ html[data-transparent="true"] #root { background: transparent; }
 }
 [data-theme="liquid-glass"][data-wallpaper="solid"] { --wallpaper: var(--dash-bg, #0b0c0f); }
 /* デスクトップを透かす: Windows 側でぼかし済みの背景に、うっすら暗色を重ねて文字を読みやすくする */
-[data-theme="liquid-glass"][data-transparent="true"] { --wallpaper: rgba(6, 8, 14, 0.18); }
+/* アクリルは明るく出ることがあるため、暗色を重ねて文字を読みやすくする */
+[data-theme="liquid-glass"][data-transparent="true"] { --wallpaper: rgba(6, 8, 14, 0.42); }
 
 [data-theme="liquid-glass"] .td-app,
 [data-theme="liquid-glass"].td-preview { background: var(--wallpaper); }
@@ -171,7 +172,13 @@ html[data-transparent="true"] #root { background: transparent; }
 }
 
 /* 文字の視認性: 明るい背景の上でも読めるよう、ごく薄い影 */
-[data-theme="liquid-glass"] .td-widget { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+[data-theme="liquid-glass"] .td-widget { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+/* 補助文字（グレー）は色の付いた背景に溶けやすいので、白の半透明に置き換えて明るくする */
+[data-theme="liquid-glass"] .text-zinc-300 { color: rgba(255, 255, 255, 0.88); }
+[data-theme="liquid-glass"] .text-zinc-400 { color: rgba(255, 255, 255, 0.78); }
+[data-theme="liquid-glass"] .text-zinc-500 { color: rgba(255, 255, 255, 0.66); }
+[data-theme="liquid-glass"] .text-zinc-600 { color: rgba(255, 255, 255, 0.52); }
+[data-theme="liquid-glass"] .td-chrome { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 
 /* OS の「透明効果を減らす」設定ではぼかしをやめて不透明にする */
 @media (prefers-reduced-transparency: reduce) {
