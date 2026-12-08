@@ -360,6 +360,7 @@ export const nativeBrowser = {
   setBounds: (id: string, bounds: BrowserBounds, visible: boolean) => invoke<void>("browser_set_bounds", { id, bounds, visible }),
   command: (id: string, command: "back" | "forward" | "reload" | "navigate" | "focus", url?: string) => invoke<void>("browser_command", { id, command, url: url ?? null }),
   close: (id: string) => invoke<void>("browser_close", { id }),
+  setZoom: (id: string, zoom: number) => invoke<void>("browser_set_zoom", { id, zoom }),
   async subscribe(cb: (e: BrowserEvent) => void) {
     const { listen } = await import("@tauri-apps/api/event");
     return listen<BrowserEvent>("browser://event", (e) => cb(e.payload));

@@ -1,8 +1,8 @@
-import { ArrowLeft, ArrowRight, ExternalLink, Globe, Home, Keyboard, Loader2, RotateCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Globe, Home, Keyboard, Loader2, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { defineWidget } from "../types";
-import { Button, Field, Toggle, inputClass } from "../../components/ui";
+import { Button, Field, NumberStepper, Toggle, inputClass } from "../../components/ui";
 import { errorMessage, isTauri, native as nativeApi, nativeActions, nativeBrowser } from "../../lib/native";
 import { syncNoActivate } from "../../lib/display";
 import { useSettings } from "../../store/settings";
@@ -12,6 +12,8 @@ const schema = z.object({
   /** ホーム（最初に開くページ）。https のみ */
   home: z.string().max(2048).regex(/^https:\/\/[^\s"]+$/),
   showToolbar: z.boolean(),
+  /** 表示倍率（1 = 100%） */
+  zoom: z.number().min(0.25).max(3),
 });
 type S = z.infer<typeof schema>;
 
@@ -29,7 +31,7 @@ export const browserWidget = defineWidget<S>({
   defaultSize: { w: 6, h: 4 },
   minSize: { w: 3, h: 2 },
   settingsSchema: schema,
-  defaultSettings: { home: "https://www.youtube.com/", showToolbar: true },
+  defaultSettings: { home: "https://www.youtube.com/", showToolbar: true, zoom: 1 },
   dataSources: [],
   Component({ instance, settings, editMode }) {
     const slot = useRef<HTMLDivElement>(null);
@@ -62,7 +64,10 @@ export const browserWidget = defineWidget<S>({
       };
       const sync = () => {
         if (!alive) return;
-        const p = opened ? nativeBrowser.setBounds(id, rect(), visible) : nativeBrowser.open(id, settings.home, rect(), visible).then(() => void (opened = true));
+        const p = opened ? nativeBrowser.setBounds(id, rect(), visible) : nativeBrowser.open(id, settings.home, rect(), visible).then(() => {
+                opened = true;
+                return nativeBrowser.setZoom(id, zoomRef.current).catch(() => {});
+              });
         p.then(() => setError(null), (e) => setError(errorMessage(e)));
       };
       sync();
@@ -84,6 +89,18 @@ export const browserWidget = defineWidget<S>({
       firstHome.current = settings.home;
       void nativeBrowser.command(id, "navigate", settings.home).catch(() => {});
     }, [native, id, settings.home]);
+
+    // 表示倍率（開いた直後と変更時に適用）
+    const zoomRef = useRef(settings.zoom);
+    zoomRef.current = settings.zoom;
+    useEffect(() => {
+      if (!native) return;
+      void nativeBrowser.setZoom(id, settings.zoom).catch(() => {});
+    }, [native, id, settings.zoom]);
+    const setZoom = (z: number) => {
+      const zoom = Math.round(Math.min(3, Math.max(0.25, z)) * 100) / 100;
+      useSettings.getState().updateWidget(instance.id, { settings: { ...instance.settings, zoom } });
+    };
 
     // ページ切替・削除で閉じる（再生も止まる）
     useEffect(() => {
@@ -143,6 +160,9 @@ export const browserWidget = defineWidget<S>({
                 <Keyboard size={18} />
               </Button>
             )}
+            <Button variant="ghost" title="縮小" disabled={settings.zoom <= 0.25} onClick={() => setZoom(settings.zoom - 0.1)}><ZoomOut size={18} /></Button>
+            <button type="button" title="100% に戻す" onClick={() => setZoom(1)} className="no-drag min-h-11 min-w-11 rounded-xl px-1 text-xs tabular-nums text-zinc-300 active:bg-white/10">{Math.round(settings.zoom * 100)}%</button>
+            <Button variant="ghost" title="拡大" disabled={settings.zoom >= 3} onClick={() => setZoom(settings.zoom + 0.1)}><ZoomIn size={18} /></Button>
             <span className="min-w-0 flex-1 truncate px-1 text-xs text-zinc-400">{title ?? url ?? settings.home}</span>
             <Button variant="ghost" title="既定のブラウザで開く" onClick={() => nativeActions.openUrl(url ?? settings.home).catch((e) => toast({ kind: "error", title: "開けませんでした", lines: [errorMessage(e)] }))}><ExternalLink size={18} /></Button>
           </div>
@@ -169,6 +189,10 @@ export const browserWidget = defineWidget<S>({
           {PRESETS.map(([name, u]) => (
             <Button key={u} active={settings.home === u} onClick={() => { setHome(u); onChange({ ...settings, home: u }); }}>{name}</Button>
           ))}
+        </div>
+        <div className="flex items-center justify-between text-sm">
+          <span>表示倍率</span>
+          <NumberStepper value={settings.zoom} min={0.25} max={3} step={0.05} onChange={(zoom) => onChange({ ...settings, zoom })} format={(v) => `${Math.round(v * 100)}%`} />
         </div>
         <Toggle label="ツールバー（戻る・進む・再読み込み）" checked={settings.showToolbar} onChange={(showToolbar) => onChange({ ...settings, showToolbar })} />
         <p className="text-xs text-zinc-400">

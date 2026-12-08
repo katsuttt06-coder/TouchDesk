@@ -79,6 +79,7 @@ pub fn run() {
             browser::browser_set_bounds,
             browser::browser_command,
             browser::browser_close,
+            browser::browser_set_zoom,
             settings::settings_load,
             settings::settings_save,
             settings::layout_export,

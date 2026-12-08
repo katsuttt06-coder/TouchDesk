@@ -126,6 +126,15 @@ pub async fn browser_command<R: Runtime>(app: AppHandle<R>, id: String, command:
     }
 }
 
+/// 表示倍率（0.25〜3.0）
+#[tauri::command]
+pub async fn browser_set_zoom<R: Runtime>(app: AppHandle<R>, id: String, zoom: f64) -> AppResult<()> {
+    if !zoom.is_finite() || !(0.25..=3.0).contains(&zoom) {
+        return Err(AppError::InvalidInput("倍率は 25%〜300% です".into()));
+    }
+    get(&app, &id)?.set_zoom(zoom).map_err(os)
+}
+
 #[tauri::command]
 pub async fn browser_close<R: Runtime>(app: AppHandle<R>, id: String) -> AppResult<()> {
     if let Ok(w) = get(&app, &id) {
