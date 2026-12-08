@@ -124,6 +124,24 @@ export const DiscordSettingsSchema = z.object({
 
 export const DEFAULT_DISCORD_SETTINGS = { keys: {} };
 
+/** デザインテーマ。classic = 従来の黒基調、liquidGlass = すりガラス風 */
+export const ThemeIdSchema = z.enum(["classic", "liquidGlass"]);
+/**
+ * リキッドガラスの背景。aurora などはアプリ内のグラデーション、
+ * solid はダッシュボードの背景色、desktopBlur / desktopAcrylic は Windows のウィンドウ効果でデスクトップを透かす
+ */
+export const WallpaperSchema = z.enum(["aurora", "sunset", "ocean", "graphite", "solid", "desktopBlur", "desktopAcrylic"]);
+export const ThemeSettingsSchema = z.object({
+  id: ThemeIdSchema,
+  wallpaper: WallpaperSchema,
+  /** ガラスの濃さ（0 = 透明に近い、1 = 不透明に近い） */
+  tint: z.number().min(0).max(1),
+  /** ぼかしの強さ（px） */
+  blur: z.number().int().min(0).max(60),
+});
+
+export const DEFAULT_THEME_SETTINGS = { id: "classic", wallpaper: "aurora", tint: 0.35, blur: 24 } as const;
+
 export const SettingsSchema = z.object({
   version: z.literal(1),
   dashboard: DashboardSchema,
@@ -132,6 +150,7 @@ export const SettingsSchema = z.object({
   sensors: SensorSettingsSchema.default(DEFAULT_SENSOR_SETTINGS),
   calendar: CalendarSettingsSchema.default(DEFAULT_CALENDAR_SETTINGS),
   discord: DiscordSettingsSchema.default(DEFAULT_DISCORD_SETTINGS),
+  theme: ThemeSettingsSchema.default(DEFAULT_THEME_SETTINGS),
 });
 
 /** レイアウトのエクスポート形式（オーディオのデバイス ID などは含めない） */
@@ -155,3 +174,6 @@ export type Settings = z.infer<typeof SettingsSchema>;
 export type SensorSettings = z.infer<typeof SensorSettingsSchema>;
 export type CalendarSettings = z.infer<typeof CalendarSettingsSchema>;
 export type DiscordSettings = z.infer<typeof DiscordSettingsSchema>;
+export type ThemeSettings = z.infer<typeof ThemeSettingsSchema>;
+export type ThemeId = z.infer<typeof ThemeIdSchema>;
+export type Wallpaper = z.infer<typeof WallpaperSchema>;

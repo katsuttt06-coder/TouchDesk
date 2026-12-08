@@ -12,7 +12,7 @@ export interface Toast {
 interface UiState {
   editMode: boolean;
   selectedWidgetId: string | null;
-  panel: null | "display" | "presets" | "devices" | "calendar" | "discord";
+  panel: null | "display" | "presets" | "devices" | "calendar" | "discord" | "theme";
   toasts: Toast[];
   /** 画面に重なる UI（シート・メニュー）の数。埋め込みブラウザはその間隠す（ネイティブ表示は HTML より手前に出るため） */
   overlays: number;

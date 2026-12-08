@@ -145,6 +145,64 @@ pub fn display_focus_for_input<R: Runtime>(window: WebviewWindow<R>) -> AppResul
     window.set_focus().map_err(|e| AppError::Os(e.to_string()))
 }
 
+/// ウィンドウの背景効果（リキッドガラステーマでデスクトップを透かす）。
+/// - `blur`: ぼかし（SetWindowCompositionAttribute）。TouchDesk が非アクティブでも効果が続く
+/// - `acrylic`: Windows 11 のアクリル。Windows の仕様で、ウィンドウが非アクティブの間は単色になることがある
+/// - `none`: 解除
+/// ウィンドウは tauri.conf.json で transparent: true。効果なしのときは HTML 側が不透明な背景を描く
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowEffectResult {
+    pub effect: String,
+    /// OS から読み戻して確認できたか。None = 確認手段がない
+    pub verified: Option<bool>,
+}
+
+#[tauri::command]
+pub fn display_set_window_effect<R: Runtime>(window: WebviewWindow<R>, effect: String) -> AppResult<WindowEffectResult> {
+    use tauri::window::{Color, Effect, EffectsBuilder};
+    let kind = validate::window_effect(&effect)?;
+    let os = |e: tauri::Error| AppError::Os(e.to_string());
+    match kind {
+        "none" => window.set_effects(None).map_err(os)?,
+        k => {
+            let e = if k == "blur" { Effect::Blur } else { Effect::Acrylic };
+            // 薄い暗色を混ぜて文字を読みやすくする
+            window
+                .set_effects(EffectsBuilder::new().effect(e).color(Color(12, 14, 22, 70)).build())
+                .map_err(os)?;
+        }
+    }
+    #[cfg(windows)]
+    let verified = backdrop::verify(hwnd_of(&window)?, kind);
+    #[cfg(not(windows))]
+    let verified = None;
+    Ok(WindowEffectResult { effect: kind.to_string(), verified })
+}
+
+#[cfg(windows)]
+mod backdrop {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_SYSTEMBACKDROP_TYPE};
+
+    const DWMSBT_TRANSIENTWINDOW: i32 = 3;
+
+    /// アクリルは DWM の背景種別を読み戻して確認する。ぼかしは読み戻す公開 API がないので None
+    pub fn verify(hwnd: HWND, kind: &str) -> Option<bool> {
+        let mut v: i32 = -1;
+        let ok = unsafe {
+            DwmGetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &mut v as *mut i32 as *mut _, std::mem::size_of::<i32>() as u32)
+        }
+        .is_ok();
+        match kind {
+            // Windows 11 22H2 より前は DWM の背景種別を使わない方式になるため確認不可
+            "acrylic" => ok.then_some(v == DWMSBT_TRANSIENTWINDOW),
+            "none" => ok.then_some(v != DWMSBT_TRANSIENTWINDOW),
+            _ => None,
+        }
+    }
+}
+
 #[cfg(windows)]
 fn hwnd_of<R: Runtime>(window: &WebviewWindow<R>) -> AppResult<windows::Win32::Foundation::HWND> {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};

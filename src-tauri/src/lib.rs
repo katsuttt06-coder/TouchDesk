@@ -52,6 +52,7 @@ pub fn run() {
             display::display_apply,
             display::display_set_no_activate,
             display::display_focus_for_input,
+            display::display_set_window_effect,
             sensors::sensors_configure,
             sensors::sensors_latest,
             calendar::calendar_status,

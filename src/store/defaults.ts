@@ -1,4 +1,4 @@
-import { DEFAULT_CALENDAR_SETTINGS, DEFAULT_DISCORD_SETTINGS, DEFAULT_SENSOR_SETTINGS, type GridSettings, type Settings, type WidgetInstance } from "../lib/schema";
+import { DEFAULT_CALENDAR_SETTINGS, DEFAULT_DISCORD_SETTINGS, DEFAULT_SENSOR_SETTINGS, DEFAULT_THEME_SETTINGS, type GridSettings, type Settings, type WidgetInstance } from "../lib/schema";
 import { newId } from "../lib/id";
 
 /** 画面比率からグリッドの列・行数を決める（横長 2560x720 / 縦長 / 16:9 など） */
@@ -59,5 +59,6 @@ export function createDefaultSettings(width: number, height: number): Settings {
     sensors: { ...DEFAULT_SENSOR_SETTINGS },
     calendar: { ...DEFAULT_CALENDAR_SETTINGS, calendars: [] },
     discord: { keys: { ...DEFAULT_DISCORD_SETTINGS.keys } },
+    theme: { ...DEFAULT_THEME_SETTINGS },
   };
 }

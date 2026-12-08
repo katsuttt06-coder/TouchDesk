@@ -1,5 +1,5 @@
 // 通常モードの操作メニュー・ページ切替・トースト
-import { CalendarDays, Headphones, Layers, LayoutGrid, Maximize, Menu, Minimize, Monitor, SlidersHorizontal, X } from "lucide-react";
+import { CalendarDays, Headphones, Layers, LayoutGrid, Maximize, Menu, Minimize, Monitor, Palette, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { Button, cx, useOverlay } from "./ui";
 import { useSettings } from "../store/settings";
@@ -20,13 +20,14 @@ export function FloatingMenu() {
   return (
     <div data-float-ui className="fixed bottom-3 right-3 z-30 flex flex-col items-end gap-2">
       {open && (
-        <div className="w-60 rounded-2xl border border-white/10 bg-zinc-900/95 p-1 shadow-2xl backdrop-blur">
+        <div className="td-float w-60 rounded-2xl border border-white/10 bg-zinc-900/95 p-1 shadow-2xl backdrop-blur">
           {item(<LayoutGrid size={18} />, "レイアウトを編集", () => setEditMode(true))}
           {item(<Layers size={18} />, "オーディオプリセット", () => openPanel("presets"))}
           {item(<SlidersHorizontal size={18} />, "オーディオデバイス設定", () => openPanel("devices"))}
           {item(<CalendarDays size={18} />, "カレンダー設定", () => openPanel("calendar"))}
           {item(<Headphones size={18} />, "Discord 設定", () => openPanel("discord"))}
           {item(<Monitor size={18} />, "表示設定", () => openPanel("display"))}
+          {item(<Palette size={18} />, "デザイン", () => openPanel("theme"))}
           {item(display.fullscreen ? <Minimize size={18} /> : <Maximize size={18} />, display.fullscreen ? "全画面を解除" : "全画面表示", () => {
             const next = { ...display, fullscreen: !display.fullscreen };
             updateDisplay({ fullscreen: next.fullscreen });
@@ -34,7 +35,7 @@ export function FloatingMenu() {
           })}
         </div>
       )}
-      <Button className="!h-12 !w-12 rounded-full bg-zinc-800/80 backdrop-blur" title="メニュー" onClick={() => setOpen(!open)}>
+      <Button className="td-float !h-12 !w-12 rounded-full bg-zinc-800/80 backdrop-blur" title="メニュー" onClick={() => setOpen(!open)}>
         {open ? <X size={20} /> : <Menu size={20} />}
       </Button>
     </div>
@@ -46,7 +47,7 @@ export function PageDots() {
   const setActivePage = useSettings((s) => s.setActivePage);
   if (d.pages.length < 2) return null;
   return (
-    <div data-float-ui className="fixed bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full bg-black/40 px-2 backdrop-blur">
+    <div data-float-ui className="fixed bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full td-float bg-black/40 px-2 backdrop-blur">
       {d.pages.map((p) => (
         <button key={p.id} type="button" aria-label={p.name} onClick={() => setActivePage(p.id)} className="flex h-11 w-11 items-center justify-center">
           <span className={cx("h-2.5 rounded-full transition-all", p.id === d.activePageId ? "w-6 bg-[var(--accent)]" : "w-2.5 bg-white/30")} />

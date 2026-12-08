@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { ErrorBoundary, cx } from "./ui";
 import { getWidgetDef, resolveSettings } from "../widgets/registry";
 import type { WidgetInstance } from "../lib/schema";
+import { useSettings } from "../store/settings";
 
 function hexWithAlpha(hex: string, alpha: number): string {
   if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return hex;
@@ -12,8 +13,14 @@ function hexWithAlpha(hex: string, alpha: number): string {
 export const WidgetFrame = memo(function WidgetFrame({ instance, editMode, selected }: { instance: WidgetInstance; editMode: boolean; selected: boolean }) {
   const def = getWidgetDef(instance.type);
   const a = instance.appearance;
+  const glass = useSettings((s) => s.settings.theme.id === "liquidGlass");
   const style: CSSProperties = {
-    background: hexWithAlpha(a.bg ?? "#17181d", a.opacity ?? 1),
+    // リキッドガラスでは背景を CSS（.td-widget）が描く。色を指定したウィジェットだけ、その色を薄く混ぜる
+    ...(glass
+      ? a.bg
+        ? ({ "--widget-tint": hexWithAlpha(a.bg, Math.min(0.85, (a.opacity ?? 1) * 0.45)) } as CSSProperties)
+        : {}
+      : { background: hexWithAlpha(a.bg ?? "#17181d", a.opacity ?? 1) }),
     color: a.fg,
     borderRadius: a.radius ?? 18,
     fontSize: `${(a.fontScale ?? 1) * 100}%`,
@@ -21,8 +28,10 @@ export const WidgetFrame = memo(function WidgetFrame({ instance, editMode, selec
   };
   return (
     <div
+      data-tinted={glass && a.bg ? "" : undefined}
+      data-borderless={a.border === false ? "" : undefined}
       className={cx(
-        "relative h-full w-full overflow-hidden",
+        "td-widget relative h-full w-full overflow-hidden",
         a.border !== false && "border border-white/[0.06]",
         selected && "outline-3 outline-offset-2 outline-[var(--accent)]",
       )}

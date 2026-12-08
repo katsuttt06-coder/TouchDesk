@@ -7,6 +7,8 @@ import { DevicesPanel } from "./components/DevicesPanel";
 import { DisplayPanel } from "./components/DisplayPanel";
 import { CalendarPanel } from "./components/CalendarPanel";
 import { DiscordPanel } from "./components/DiscordPanel";
+import { ThemePanel } from "./components/ThemePanel";
+import { applyTheme, applyThemeDom } from "./lib/theme";
 import { useSettings } from "./store/settings";
 import { useAudio } from "./store/audio";
 import { useUi } from "./store/ui";
@@ -17,6 +19,7 @@ import { useCalendarController, useDiscordController } from "./lib/useIntegratio
 export default function App() {
   const loaded = useSettings((s) => s.loaded);
   const background = useSettings((s) => s.settings.dashboard.background.color);
+  const theme = useSettings((s) => s.settings.theme);
   const editMode = useUi((s) => s.editMode);
   const panel = useUi((s) => s.panel);
   const keyboardMode = useUi((s) => s.keyboardMode);
@@ -31,6 +34,7 @@ export default function App() {
     void (async () => {
       await useSettings.getState().load();
       await applyDisplaySettings(useSettings.getState().settings.display);
+      await applyTheme(useSettings.getState().settings.theme);
       dispose = await useAudio.getState().init();
     })();
     return () => dispose?.();
@@ -41,6 +45,12 @@ export default function App() {
     if (!loaded) return;
     void syncNoActivate(useSettings.getState().settings.display.noActivate && uiAllowsNoActivate());
   }, [editMode, loaded, panel, keyboardMode]);
+
+  // テーマの変更を反映（初回は上の起動処理で適用済み）
+  useEffect(() => {
+    if (loaded) void applyTheme(theme, { notify: true });
+    else applyThemeDom(theme);
+  }, [loaded, theme]);
 
   // Esc で全画面解除（ウィンドウにフォーカスがある場合）
   useEffect(() => {
@@ -56,10 +66,11 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const bgVar = { "--dash-bg": background } as React.CSSProperties;
   if (!loaded) return <div className="h-full" style={{ background }} />;
 
   return (
-    <div className="flex h-full flex-col" style={{ background }}>
+    <div className="td-app flex h-full flex-col" style={bgVar}>
       {editMode && <EditToolbar />}
       <div className="flex min-h-0 flex-1">
         {editMode && <WidgetPalette />}
@@ -80,6 +91,7 @@ export default function App() {
       {panel === "display" && <DisplayPanel onClose={() => openPanel(null)} />}
       {panel === "calendar" && <CalendarPanel onClose={() => openPanel(null)} />}
       {panel === "discord" && <DiscordPanel onClose={() => openPanel(null)} />}
+      {panel === "theme" && <ThemePanel onClose={() => openPanel(null)} />}
       <Toasts />
     </div>
   );

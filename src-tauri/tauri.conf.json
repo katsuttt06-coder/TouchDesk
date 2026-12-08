@@ -22,6 +22,7 @@
         "resizable": true,
         "visible": true,
         "backgroundColor": "#0b0c0f",
+        "transparent": true,
         "useHttpsScheme": true
       }
     ],
