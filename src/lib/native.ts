@@ -339,6 +339,7 @@ export const nativeActions = {
   launcherAdd: () => invoke<LaunchTarget | null>("launcher_add"),
   launcherRemove: (id: string) => invoke<void>("launcher_remove", { id }),
   launcherRun: (id: string) => invoke<void>("launcher_run", { id }),
+  power: (op: "sleep" | "restart" | "shutdown" | "lock") => invoke<void>("power_action", { op }),
   videoOpenWindow: (url: string, title: string, alwaysOnTop: boolean) => invoke<void>("video_open_window", { url, title, alwaysOnTop }),
 };
 

@@ -3,7 +3,8 @@ import { useState } from "react";
 import { z } from "zod";
 import { defineWidget } from "../types";
 import { Button, ColorInput, Field, IconPicker, NumberStepper, Sheet, Toggle, cx, inputClass } from "../../components/ui";
-import { ActionSchema, describeAction, runAction } from "../../lib/actions";
+import { ActionSchema, describeAction, mustConfirm, runAction } from "../../lib/actions";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { iconByName } from "../../lib/icons";
 import { newId } from "../../lib/id";
 import { toast } from "../../store/ui";
@@ -15,6 +16,8 @@ const ButtonSchema = z.object({
   icon: z.string().max(40).optional(),
   color: z.string().max(16).regex(/^#[0-9a-fA-F]{6}$/),
   action: ActionSchema,
+  /** 押したときに確認画面を出す（電源操作は常に確認） */
+  confirm: z.boolean().optional(),
 });
 type DeckButton = z.infer<typeof ButtonSchema>;
 
@@ -71,6 +74,7 @@ export const deckWidget = defineWidget<S>({
   Component({ settings }) {
     const [flash, setFlash] = useState<Record<string, Flash>>({});
     const [page, setPage] = useState(0);
+    const [asking, setAsking] = useState<DeckButton | null>(null);
     const per = settings.columns * settings.rows;
     const pages = Math.max(1, Math.ceil(settings.buttons.length / per));
     const cur = Math.min(page, pages - 1);
@@ -95,8 +99,21 @@ export const deckWidget = defineWidget<S>({
     return (
       <div className="flex h-full flex-col gap-1 p-2">
         <div className="grid min-h-0 flex-1 gap-2" style={{ gridTemplateColumns: `repeat(${settings.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${settings.rows}, minmax(0, 1fr))` }}>
-          {visible.map((b) => <DeckTile key={b.id} b={b} flash={flash[b.id]} showLabel={settings.showLabels} onPress={() => void press(b)} />)}
+          {visible.map((b) => <DeckTile key={b.id} b={b} flash={flash[b.id]} showLabel={settings.showLabels} onPress={() => (b.confirm || mustConfirm(b.action) ? setAsking(b) : void press(b))} />)}
         </div>
+        {asking && (
+          <ConfirmDialog
+            title={`「${asking.label || describeAction(asking.action)}」を実行しますか？`}
+            detail={describeAction(asking.action)}
+            danger={mustConfirm(asking.action)}
+            onCancel={() => setAsking(null)}
+            onConfirm={() => {
+              const b = asking;
+              setAsking(null);
+              void press(b);
+            }}
+          />
+        )}
         {pages > 1 && (
           <div className="flex items-center justify-center gap-2">
             <Button variant="ghost" title="前のボタン" disabled={cur === 0} onClick={() => setPage(cur - 1)}><ChevronLeft size={18} /></Button>
@@ -160,6 +177,11 @@ function ButtonEditor({ b: initial, onSave, onCancel, onDelete }: { b: DeckButto
         </div>
         <div className="space-y-4">
           <SimpleActionEditor a={b.action} allowMulti onChange={(action) => setB({ ...b, action })} />
+          {mustConfirm(b.action) ? (
+            <p className="px-2 text-xs text-zinc-400">電源操作を含むため、押すと必ず確認画面が出ます。</p>
+          ) : (
+            <Toggle label="押したときに確認する" description="誤タッチを防ぎたいボタンに" checked={!!b.confirm} onChange={(confirm) => setB({ ...b, confirm })} />
+          )}
         </div>
       </div>
       <div className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-4">

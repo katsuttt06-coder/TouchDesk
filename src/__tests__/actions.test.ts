@@ -28,3 +28,12 @@ describe("actions", () => {
     expect(ActionSchema.safeParse({ type: "media", key: "MediaNext" }).success).toBe(true);
   });
 });
+
+import { mustConfirm } from "../lib/actions";
+describe("電源操作の確認", () => {
+  it("電源操作を含む動作は必ず確認", () => {
+    expect(mustConfirm({ type: "power", op: "shutdown" })).toBe(true);
+    expect(mustConfirm({ type: "multi", delayMs: 0, steps: [{ type: "media", key: "MediaNext" }, { type: "power", op: "sleep" }] })).toBe(true);
+    expect(mustConfirm({ type: "media", key: "MediaNext" })).toBe(false);
+  });
+});

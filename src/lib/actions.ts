@@ -25,6 +25,7 @@ const simple = z.discriminatedUnion("type", [
   z.object({ type: z.literal("preset"), presetId: z.string().max(64) }),
   z.object({ type: z.literal("discord"), op: z.enum(["mute", "deafen", "disconnect", "open"]) }),
   z.object({ type: z.literal("page"), pageId: z.string().max(64) }),
+  z.object({ type: z.literal("power"), op: z.enum(["sleep", "restart", "shutdown", "lock"]) }),
 ]);
 export type SimpleAction = z.infer<typeof simple>;
 
@@ -43,6 +44,7 @@ export const ACTION_LABELS: Record<Action["type"], string> = {
   preset: "オーディオプリセット",
   discord: "Discord",
   page: "ページ切替",
+  power: "電源（スリープなど）",
   multi: "複数の動作",
 };
 
@@ -91,6 +93,10 @@ async function runSimple(a: SimpleAction): Promise<ActionResult> {
         await d.act(a.op, useSettings.getState().settings.discord.keys[a.op]);
         return ok;
       }
+      case "power":
+        if (needNative()) return needNative()!;
+        await nativeActions.power(a.op);
+        return ok;
       case "page": {
         const st = useSettings.getState();
         if (!st.settings.dashboard.pages.some((p) => p.id === a.pageId)) return fail("ページが見つかりません");
@@ -119,8 +125,17 @@ export async function runAction(a: Action): Promise<{ ok: boolean; results: Acti
   return { ok: results.length > 0 && results.every((r) => r.ok), results };
 }
 
+export const POWER_LABELS = { sleep: "スリープ", restart: "再起動", shutdown: "シャットダウン", lock: "ロック" } as const;
+
+/** 電源操作を含む動作は、ボタンの設定に関係なく必ず確認する */
+export function mustConfirm(a: Action): boolean {
+  return a.type === "power" || (a.type === "multi" && a.steps.some((s) => s.type === "power"));
+}
+
 export function describeAction(a: Action): string {
   switch (a.type) {
+    case "power":
+      return POWER_LABELS[a.op];
     case "none":
       return "未設定";
     case "launch":

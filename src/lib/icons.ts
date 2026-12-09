@@ -2,6 +2,7 @@ import {
   AudioLines, Bluetooth, Briefcase, Cable, Film, Gamepad2, Headphones, Headset, Laptop, Mic, MicVocal, Monitor,
   Moon, Music, Radio, Speaker, Tv, Usb, Volume2, Zap, Globe, Play, Pause, SkipForward, SkipBack, Camera, Video,
   MessageSquare, Rocket, Folder, Calendar, Keyboard, Sun, Star, Home, Code, Clapperboard,
+  Power, RotateCcw, Lock,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,6 +26,9 @@ export const ICONS: Record<string, LucideIcon> = {
   film: Film,
   briefcase: Briefcase,
   moon: Moon,
+  power: Power,
+  restart: RotateCcw,
+  lock: Lock,
   zap: Zap,
   volume: Volume2,
   globe: Globe,

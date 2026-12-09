@@ -9,6 +9,7 @@ mod discord;
 mod display;
 mod error;
 pub mod sensors;
+mod power;
 mod secrets;
 mod settings;
 mod shell;
@@ -74,6 +75,7 @@ pub fn run() {
             actions::launcher_add,
             actions::launcher_remove,
             actions::launcher_run,
+            power::power_action,
             video::video_open_window,
             browser::browser_open,
             browser::browser_set_bounds,

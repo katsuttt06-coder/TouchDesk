@@ -2,13 +2,13 @@
 import { Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, Field, NumberStepper, cx, inputClass } from "../../components/ui";
-import { ACTION_LABELS, MEDIA_LABELS, type Action, type SimpleAction } from "../../lib/actions";
+import { ACTION_LABELS, MEDIA_LABELS, POWER_LABELS, type Action, type SimpleAction } from "../../lib/actions";
 import { comboFromEvent } from "../../lib/keys";
 import { errorMessage, isTauri, nativeActions, type LaunchTarget } from "../../lib/native";
 import { useSettings } from "../../store/settings";
 import { toast } from "../../store/ui";
 
-const SIMPLE_TYPES: SimpleAction["type"][] = ["launch", "url", "hotkey", "media", "preset", "discord", "page"];
+const SIMPLE_TYPES: SimpleAction["type"][] = ["launch", "url", "hotkey", "media", "preset", "discord", "page", "power"];
 
 function defaultFor(type: Action["type"]): Action {
   switch (type) {
@@ -26,6 +26,8 @@ function defaultFor(type: Action["type"]): Action {
       return { type, op: "mute" };
     case "page":
       return { type, pageId: "" };
+    case "power":
+      return { type, op: "sleep" };
     case "multi":
       return { type, steps: [], delayMs: 200 };
     default:
@@ -140,6 +142,12 @@ export function SimpleActionEditor({ a, onChange, allowMulti }: { a: Action; onC
         <Choice value={a.op} options={[["mute", "ミュート切替"], ["deafen", "スピーカーミュート切替"], ["disconnect", "切断"], ["open", "Discord を開く"]]} onChange={(op) => onChange({ ...a, op })} />
       )}
       {a.type === "page" && <Choice value={a.pageId} options={pages.map((p) => [p.id, p.name || "（無題）"] as [string, string])} onChange={(pageId) => onChange({ ...a, pageId })} />}
+      {a.type === "power" && (
+        <div className="space-y-2">
+          <Choice value={a.op} options={Object.entries(POWER_LABELS) as [typeof a.op, string][]} onChange={(op) => onChange({ ...a, op })} />
+          <p className="text-xs text-amber-200">押すと必ず確認画面が出ます（誤タッチ防止）。再起動・シャットダウンでは、保存していない作業があるアプリが終了を止めることがあります（強制終了はしません）。</p>
+        </div>
+      )}
       {a.type === "multi" && <MultiEditor a={a} onChange={onChange} />}
     </div>
   );
