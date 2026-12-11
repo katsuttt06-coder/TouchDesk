@@ -10,7 +10,7 @@ import { DiscordPanel } from "./components/DiscordPanel";
 import { useSettings } from "./store/settings";
 import { useAudio } from "./store/audio";
 import { useUi } from "./store/ui";
-import { applyDisplaySettings, syncNoActivate, uiAllowsNoActivate } from "./lib/display";
+import { applyDisplaySettings, onTouchRelease, syncNoActivate, uiAllowsNoActivate } from "./lib/display";
 import { useSensorController } from "./lib/useSensorController";
 import { useCalendarController, useDiscordController } from "./lib/useIntegrations";
 
@@ -34,6 +34,17 @@ export default function App() {
       dispose = await useAudio.getState().init();
     })();
     return () => dispose?.();
+  }, []);
+
+  // タッチ・ペンを離したらマウスカーソルを元の位置へ戻す（設定でオンのとき）
+  useEffect(() => {
+    const onUp = (e: PointerEvent) => onTouchRelease(e, useSettings.getState().settings.display.restoreCursor);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", onUp, true);
+    return () => {
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointercancel", onUp, true);
+    };
   }, []);
 
   // 編集モード・設定パネル表示中は文字入力ができるよう非アクティブ化を解除

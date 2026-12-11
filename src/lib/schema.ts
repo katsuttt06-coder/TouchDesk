@@ -87,6 +87,8 @@ export const DisplaySettingsSchema = z.object({
   fullscreen: z.boolean(),
   alwaysOnTop: z.boolean(),
   noActivate: z.boolean(),
+  /** タッチ後にマウスカーソルを元の位置へ戻す（古い設定には無いので既定値で補う） */
+  restoreCursor: z.boolean().default(true),
 });
 
 export const SensorSettingsSchema = z.object({

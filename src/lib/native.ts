@@ -183,6 +183,9 @@ export const native = {
     invoke<DisplayResult>("display_apply", { req }),
   setNoActivate: (enabled: boolean) => invoke<boolean>("display_set_no_activate", { enabled }),
   focusForInput: () => invoke<void>("display_focus_for_input"),
+  /** タッチ後のカーソル復帰。戻り値: フックが動いているか */
+  setCursorGuard: (enabled: boolean) => invoke<boolean>("display_set_cursor_guard", { enabled }),
+  restoreCursor: () => invoke<void>("display_restore_cursor"),
 };
 
 // ---------- カレンダー（Google。将来 Outlook / ICS を同じ形で追加） ----------

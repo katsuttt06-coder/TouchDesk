@@ -5,6 +5,7 @@ mod actions;
 mod audio;
 mod browser;
 mod calendar;
+mod cursor_guard;
 mod discord;
 mod display;
 mod error;
@@ -53,6 +54,8 @@ pub fn run() {
             display::display_apply,
             display::display_set_no_activate,
             display::display_focus_for_input,
+            cursor_guard::display_set_cursor_guard,
+            cursor_guard::display_restore_cursor,
             sensors::sensors_configure,
             sensors::sensors_latest,
             calendar::calendar_status,

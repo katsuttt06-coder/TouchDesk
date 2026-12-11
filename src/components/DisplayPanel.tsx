@@ -70,6 +70,12 @@ export function DisplayPanel({ onClose }: { onClose(): void }) {
             checked={display.noActivate}
             onChange={(v) => void apply({ noActivate: v })}
           />
+          <Toggle
+            label="タッチ後にマウスカーソルを元の位置に戻す"
+            description="Windows はタッチした場所へマウスカーソルを移動させます。オンにすると、タッチを離したあとカーソルをマウスで最後に動かした位置へ戻します。タッチをマウス操作として送るツール経由では効きません"
+            checked={display.restoreCursor}
+            onChange={(v) => void apply({ restoreCursor: v })}
+          />
         </section>
 
         <section className="space-y-3">
