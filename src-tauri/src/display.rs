@@ -146,7 +146,7 @@ pub fn display_focus_for_input<R: Runtime>(window: WebviewWindow<R>) -> AppResul
 }
 
 #[cfg(windows)]
-fn hwnd_of<R: Runtime>(window: &WebviewWindow<R>) -> AppResult<windows::Win32::Foundation::HWND> {
+pub(crate) fn hwnd_of<R: Runtime>(window: &WebviewWindow<R>) -> AppResult<windows::Win32::Foundation::HWND> {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     let handle = window.window_handle().map_err(|e| AppError::Os(e.to_string()))?;
     let RawWindowHandle::Win32(h) = handle.as_raw() else {

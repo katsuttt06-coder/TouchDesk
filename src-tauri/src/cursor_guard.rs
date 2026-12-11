@@ -1,8 +1,11 @@
-//! タッチ後にマウスカーソルを元の位置へ戻す。
+//! タッチでマウスを動かさない（ゲームへのクリック・カーソル移動を防ぐ）。
 //!
-//! Windows はタッチ・ペンで操作すると、マウスカーソルの位置をタッチした場所へ移す。
-//! メインモニターでマウスを使っている最中にタッチパネルを触ると、カーソルがタッチパネル側へ飛んでしまうため、
-//! 低レベルマウスフック（WH_MOUSE_LL）で「本物のマウス」の最後の位置を覚えておき、タッチが終わったら戻す。
+//! Windows はタッチ・ペンの入力から「同じ動きのマウス入力」を作る（マウスへの昇格）。
+//! この作られたマウス入力が、カーソルをタッチ位置へ動かし、Raw Input で入力を読むゲーム（Apex など）には
+//! クリックとして届いてしまう。そこで低レベルマウスフック（WH_MOUSE_LL）で次のようにする。
+//! - TouchDesk の上でのタッチ由来マウス入力は捨てる。TouchDesk の画面（WebView2）は WM_POINTER の
+//!   タッチ入力そのもので操作されるので、捨ててもタッチ操作はできる
+//! - TouchDesk 以外の上でのタッチは通すが、離したあとカーソルを「本物のマウス」の最後の位置へ戻す
 //! - タッチ・ペン由来のマウス入力は dwExtraInfo の署名（0xFF5157xx）で見分ける
 //! - フックは専用スレッドで動かし、処理は位置の記録とメッセージ送信だけにする（入力全体を遅らせないため）
 //! - 戻すのはタッチを離してから少し後（Windows がカーソルを動かし終えてから）
@@ -16,14 +19,15 @@ use crate::error::AppResult;
 
 /// 有効・無効を切り替える。戻り値: フックが実際に動いているか
 #[tauri::command]
-pub fn display_set_cursor_guard(enabled: bool) -> AppResult<bool> {
+pub fn display_set_cursor_guard<R: tauri::Runtime>(window: tauri::WebviewWindow<R>, enabled: bool) -> AppResult<bool> {
     #[cfg(windows)]
     {
-        Ok(imp::set(enabled))
+        let hwnd = crate::display::hwnd_of(&window)?;
+        Ok(imp::set(hwnd.0 as isize, enabled))
     }
     #[cfg(not(windows))]
     {
-        let _ = enabled;
+        let _ = (window, enabled);
         Err(AppError::Unsupported("Windows 以外では利用できません".into()))
     }
 }
@@ -53,14 +57,14 @@ fn is_touch_or_pen(extra: usize) -> bool {
 #[cfg(windows)]
 mod imp {
     use super::is_touch_or_pen;
-    use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicI32, AtomicIsize, AtomicU32, Ordering};
     use std::sync::mpsc;
     use std::time::Duration;
     use windows::Win32::Foundation::{HINSTANCE, LPARAM, LRESULT, POINT, WPARAM};
     use windows::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows::Win32::System::Threading::GetCurrentThreadId;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CallNextHookEx, GetCursorPos, GetMessageW, KillTimer, PeekMessageW, PostThreadMessageW, SetCursorPos, SetTimer,
+        CallNextHookEx, GetAncestor, GetCursorPos, WindowFromPoint, GA_ROOT, WM_LBUTTONDOWN, WM_RBUTTONDOWN, GetMessageW, KillTimer, PeekMessageW, PostThreadMessageW, SetCursorPos, SetTimer,
         SetWindowsHookExW, UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, PM_NOREMOVE, WH_MOUSE_LL, WM_APP, WM_LBUTTONUP,
         WM_QUIT, WM_RBUTTONUP, WM_TIMER,
     };
@@ -73,6 +77,28 @@ mod imp {
     static HAVE_LAST: AtomicBool = AtomicBool::new(false);
     static LAST_X: AtomicI32 = AtomicI32::new(0);
     static LAST_Y: AtomicI32 = AtomicI32::new(0);
+    /// TouchDesk のメインウィンドウ
+    static OURS: AtomicIsize = AtomicIsize::new(0);
+    /// TouchDesk の上で押されたタッチを、離すまで捨て続けている
+    static SWALLOWING: AtomicBool = AtomicBool::new(false);
+
+    unsafe fn over_ours(pt: POINT) -> bool {
+        let ours = OURS.load(Ordering::Relaxed);
+        if ours == 0 {
+            return false;
+        }
+        let h = WindowFromPoint(pt);
+        !h.is_invalid() && GetAncestor(h, GA_ROOT).0 as isize == ours
+    }
+
+    fn post_restore() {
+        let tid = THREAD.load(Ordering::Relaxed);
+        if tid != 0 {
+            unsafe {
+                let _ = PostThreadMessageW(tid, WM_RESTORE, WPARAM(0), LPARAM(0));
+            }
+        }
+    }
 
     fn remember(x: i32, y: i32) {
         LAST_X.store(x, Ordering::Relaxed);
@@ -85,10 +111,22 @@ mod imp {
             let info = &*(lp.0 as *const MSLLHOOKSTRUCT);
             if !is_touch_or_pen(info.dwExtraInfo) {
                 remember(info.pt.x, info.pt.y);
-            } else if matches!(wp.0 as u32, WM_LBUTTONUP | WM_RBUTTONUP) {
-                let tid = THREAD.load(Ordering::Relaxed);
-                if tid != 0 {
-                    let _ = PostThreadMessageW(tid, WM_RESTORE, WPARAM(0), LPARAM(0));
+            } else {
+                let msg = wp.0 as u32;
+                let down = matches!(msg, WM_LBUTTONDOWN | WM_RBUTTONDOWN);
+                let up = matches!(msg, WM_LBUTTONUP | WM_RBUTTONUP);
+                if down && over_ours(info.pt) {
+                    SWALLOWING.store(true, Ordering::Relaxed);
+                }
+                if SWALLOWING.load(Ordering::Relaxed) || over_ours(info.pt) {
+                    // TouchDesk 上のタッチ: マウス入力にしない（カーソルも動かず、ゲームにも届かない）
+                    if up {
+                        SWALLOWING.store(false, Ordering::Relaxed);
+                    }
+                    return LRESULT(1);
+                }
+                if up {
+                    post_restore();
                 }
             }
         }
@@ -138,7 +176,9 @@ mod imp {
         }
     }
 
-    pub fn set(enabled: bool) -> bool {
+    pub fn set(ours: isize, enabled: bool) -> bool {
+        OURS.store(if enabled { ours } else { 0 }, Ordering::SeqCst);
+        SWALLOWING.store(false, Ordering::SeqCst);
         if enabled {
             if THREAD.load(Ordering::SeqCst) != 0 {
                 return true;
@@ -160,12 +200,7 @@ mod imp {
     }
 
     pub fn request_restore() {
-        let tid = THREAD.load(Ordering::Relaxed);
-        if tid != 0 {
-            unsafe {
-                let _ = PostThreadMessageW(tid, WM_RESTORE, WPARAM(0), LPARAM(0));
-            }
-        }
+        post_restore();
     }
 }
 

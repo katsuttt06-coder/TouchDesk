@@ -71,8 +71,8 @@ export function DisplayPanel({ onClose }: { onClose(): void }) {
             onChange={(v) => void apply({ noActivate: v })}
           />
           <Toggle
-            label="タッチ後にマウスカーソルを元の位置に戻す"
-            description="Windows はタッチした場所へマウスカーソルを移動させます。オンにすると、タッチを離したあとカーソルをマウスで最後に動かした位置へ戻します。タッチをマウス操作として送るツール経由では効きません"
+            label="タッチでマウスを動かさない"
+            description="Windows はタッチをマウス操作にも変換するため、カーソルがタッチ位置へ動き、ゲームにはクリックとして届くことがあります。オンにすると、TouchDesk の上のタッチはマウス操作に変換しません。ほかのアプリの上をタッチしたときは、離したあとカーソルを元の位置へ戻します"
             checked={display.restoreCursor}
             onChange={(v) => void apply({ restoreCursor: v })}
           />
