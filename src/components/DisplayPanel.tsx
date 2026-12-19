@@ -72,7 +72,7 @@ export function DisplayPanel({ onClose }: { onClose(): void }) {
           />
           <Toggle
             label="タッチでマウスを動かさない"
-            description="Windows はタッチをマウス操作にも変換するため、カーソルがタッチ位置へ動き、ゲームにはクリックとして届くことがあります。オンにすると、TouchDesk の上のタッチはマウス操作に変換しません。ほかのアプリの上をタッチしたときは、離したあとカーソルを元の位置へ戻します"
+            description="Windows はタッチでマウスカーソルをタッチ位置へ動かし、ゲームにはクリックとして届くこともあります。オンにすると、ゲーム中に限らず、TouchDesk の上をタッチしてもカーソルは元の位置のままです（動いてもすぐ戻します）。ほかのアプリの上をタッチしたときは、離したあとカーソルを元の位置へ戻します"
             checked={display.restoreCursor}
             onChange={(v) => void apply({ restoreCursor: v })}
           />
