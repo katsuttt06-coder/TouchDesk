@@ -9,9 +9,10 @@ import { discordWidget } from "./discord";
 import { deckWidget } from "./deck";
 import { videoWidget } from "./video";
 import { browserWidget } from "./browser";
+import { networkWidget } from "./network";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const all: WidgetDefinition<any>[] = [audioOutputWidget, audioInputWidget, audioPresetsWidget, systemWidget, cpuWidget, gpuWidget, memoryWidget, calendarWidget, discordWidget, deckWidget, browserWidget, videoWidget, clockWidget];
+const all: WidgetDefinition<any>[] = [audioOutputWidget, audioInputWidget, audioPresetsWidget, systemWidget, cpuWidget, gpuWidget, memoryWidget, networkWidget, calendarWidget, discordWidget, deckWidget, browserWidget, videoWidget, clockWidget];
 
 const byType = new Map(all.map((d) => [d.type, d]));
 

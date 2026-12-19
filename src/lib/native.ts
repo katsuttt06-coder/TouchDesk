@@ -188,6 +188,30 @@ export const native = {
   restoreCursor: () => invoke<void>("display_restore_cursor"),
 };
 
+// ---------- ネットワーク ----------
+export interface InterfaceCounters {
+  id: string;
+  name: string;
+  description: string;
+  kind: "ethernet" | "wifi" | "other";
+  rxBytes: number;
+  txBytes: number;
+  linkBps: number | null;
+}
+export interface NetworkSnapshot {
+  ts: number;
+  interfaces: InterfaceCounters[];
+}
+export interface PingResult {
+  ok: boolean;
+  rttMs: number | null;
+  message: string | null;
+}
+export const nativeNetwork = {
+  snapshot: () => invoke<NetworkSnapshot>("network_snapshot"),
+  ping: (target: string, timeoutMs: number) => invoke<PingResult>("network_ping", { target, timeoutMs }),
+};
+
 // ---------- カレンダー（Google。将来 Outlook / ICS を同じ形で追加） ----------
 export interface CalendarStatus {
   clientConfigured: boolean;
