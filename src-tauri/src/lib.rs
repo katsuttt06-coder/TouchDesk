@@ -9,6 +9,7 @@ mod cursor_guard;
 mod discord;
 mod display;
 mod error;
+mod network;
 pub mod sensors;
 mod power;
 mod secrets;
@@ -58,6 +59,8 @@ pub fn run() {
             cursor_guard::display_restore_cursor,
             sensors::sensors_configure,
             sensors::sensors_latest,
+            network::network_snapshot,
+            network::network_ping,
             calendar::calendar_status,
             calendar::calendar_set_client,
             calendar::calendar_sign_in,
