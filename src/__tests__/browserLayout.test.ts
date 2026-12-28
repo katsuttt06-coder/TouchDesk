@@ -14,6 +14,7 @@ describe("ブラウザの配置", () => {
     const tall = { left: 0, top: 0, right: 700, bottom: 1200 };
     expect(avoidFloats(tall, [{ left: 650, top: 1150, right: 690, bottom: 1190 }])).toEqual({ ...tall, bottom: 1146 });
     expect(avoidFloats(tall, [{ left: 800, top: 0, right: 850, bottom: 50 }])).toEqual(tall);
+    expect(avoidFloats(wide, [{ left: 0, top: 0, right: 1800, bottom: 60 }])).toEqual({ ...wide, top: 64 });
   });
   it("動画の拡大は YouTube 本体だけ", () => {
     expect(supportsWideVideo("https://www.youtube.com/watch?v=abc")).toBe(true);

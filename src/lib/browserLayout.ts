@@ -27,7 +27,7 @@ export interface Edges {
   bottom: number;
 }
 
-/** 手前に出したいボタンと重ならない範囲。下・左右のうち、動画が最も大きく残る側を削る */
+/** 手前に出したいボタンと重ならない範囲。上下左右のうち、動画が最も大きく残る側を削る */
 export function avoidFloats(area: Edges, floats: Edges[], gap = 4): Edges {
   let r: Edges = { left: area.left, top: area.top, right: area.right, bottom: area.bottom };
   for (const f of floats) {
@@ -37,6 +37,7 @@ export function avoidFloats(area: Edges, floats: Edges[], gap = 4): Edges {
       { ...r, bottom: f.top - gap },
       { ...r, right: f.left - gap },
       { ...r, left: f.right + gap },
+      { ...r, top: f.bottom + gap },
     ].reduce((best, c) => (size(c) > size(best) ? c : best));
   }
   return r;
