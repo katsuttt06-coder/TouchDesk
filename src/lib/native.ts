@@ -188,6 +188,24 @@ export const native = {
   restoreCursor: () => invoke<void>("display_restore_cursor"),
 };
 
+// ---------- Steam ----------
+export interface SteamGame {
+  appId: number;
+  name: string;
+  /** UNIX 秒。未プレイ・不明は null */
+  lastPlayed: number | null;
+  sizeBytes: number | null;
+}
+export interface SteamLibrary {
+  installed: boolean;
+  games: SteamGame[];
+}
+export const nativeSteam = {
+  library: () => invoke<SteamLibrary>("steam_library"),
+  cover: (appId: number) => invoke<string | null>("steam_cover", { appId }),
+  launch: (appId: number) => invoke<void>("steam_launch", { appId }),
+};
+
 // ---------- カレンダー（Google。将来 Outlook / ICS を同じ形で追加） ----------
 export interface CalendarStatus {
   clientConfigured: boolean;
