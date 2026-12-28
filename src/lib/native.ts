@@ -188,6 +188,25 @@ export const native = {
   restoreCursor: () => invoke<void>("display_restore_cursor"),
 };
 
+// ---------- Claude Code の作業状況 ----------
+export type ClaudeState = "idle" | "working" | "waiting" | "done" | "error";
+export interface ClaudeSession {
+  sessionId: string;
+  project: string;
+  state: ClaudeState;
+  detail: string | null;
+  updatedMs: number;
+}
+export interface ClaudeHookSetup {
+  hookPath: string | null;
+  hookExists: boolean;
+  settingsSnippet: string | null;
+}
+export const nativeClaude = {
+  sessions: () => invoke<ClaudeSession[]>("claude_sessions"),
+  hookSetup: () => invoke<ClaudeHookSetup>("claude_hook_setup"),
+};
+
 // ---------- カレンダー（Google。将来 Outlook / ICS を同じ形で追加） ----------
 export interface CalendarStatus {
   clientConfigured: boolean;

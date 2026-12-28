@@ -5,6 +5,7 @@ mod actions;
 mod audio;
 mod browser;
 mod calendar;
+pub mod claude_status;
 mod cursor_guard;
 mod discord;
 mod display;
@@ -58,6 +59,8 @@ pub fn run() {
             cursor_guard::display_restore_cursor,
             sensors::sensors_configure,
             sensors::sensors_latest,
+            claude_status::claude_sessions,
+            claude_status::claude_hook_setup,
             calendar::calendar_status,
             calendar::calendar_set_client,
             calendar::calendar_sign_in,
