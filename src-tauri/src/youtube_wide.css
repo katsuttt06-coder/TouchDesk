@@ -44,3 +44,13 @@ ytd-watch-flexy:not([hidden]):not([fullscreen]) #movie_player video.html5-main-v
   height: 100vh !important;
   object-fit: contain !important;
 }
+/* ログイン要求・再生不可などの案内は、動画と同じ範囲に出す（ページ全体を覆わないように） */
+ytd-watch-flexy:not([hidden]):not([fullscreen]):has(#movie_player) #error-screen {
+  position: absolute !important;
+  inset: 0 0 auto 0 !important;
+  height: 100vh !important;
+}
+/* 動画のまわりの光（アンビエント）は、動画がいっぱいに広がると見えないうえ、下の内容に重なるので隠す */
+ytd-watch-flexy:not([hidden]):not([fullscreen]):has(#movie_player) #cinematics {
+  display: none !important;
+}
