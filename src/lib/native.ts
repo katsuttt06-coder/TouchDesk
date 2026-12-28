@@ -365,6 +365,7 @@ export const nativeBrowser = {
   command: (id: string, command: "back" | "forward" | "reload" | "navigate" | "focus", url?: string) => invoke<void>("browser_command", { id, command, url: url ?? null }),
   close: (id: string) => invoke<void>("browser_close", { id }),
   setZoom: (id: string, zoom: number) => invoke<void>("browser_set_zoom", { id, zoom }),
+  setWideVideo: (id: string, on: boolean) => invoke<void>("browser_set_wide_video", { id, on }),
   async subscribe(cb: (e: BrowserEvent) => void) {
     const { listen } = await import("@tauri-apps/api/event");
     return listen<BrowserEvent>("browser://event", (e) => cb(e.payload));
