@@ -14,6 +14,7 @@ mod power;
 mod secrets;
 mod settings;
 mod shell;
+mod steam;
 mod validate;
 mod video;
 
@@ -58,6 +59,9 @@ pub fn run() {
             cursor_guard::display_restore_cursor,
             sensors::sensors_configure,
             sensors::sensors_latest,
+            steam::steam_library,
+            steam::steam_cover,
+            steam::steam_launch,
             calendar::calendar_status,
             calendar::calendar_set_client,
             calendar::calendar_sign_in,
