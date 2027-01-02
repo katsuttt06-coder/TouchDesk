@@ -85,6 +85,7 @@ pub fn run() {
             browser::browser_command,
             browser::browser_close,
             browser::browser_set_zoom,
+            browser::browser_set_wide_video,
             settings::settings_load,
             settings::settings_save,
             settings::layout_export,

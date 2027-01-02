@@ -135,6 +135,17 @@ pub async fn browser_set_zoom<R: Runtime>(app: AppHandle<R>, id: String, zoom: f
     get(&app, &id)?.set_zoom(zoom).map_err(os)
 }
 
+/// YouTube の動画ページで動画をタイルいっぱいに表示する（固定の CSS を入れるだけ。ページからは何も受け取らない）
+#[tauri::command]
+pub async fn browser_set_wide_video<R: Runtime>(app: AppHandle<R>, id: String, on: bool) -> AppResult<()> {
+    get(&app, &id)?.eval(wide_video_script(on)).map_err(os)
+}
+
+fn wide_video_script(on: bool) -> String {
+    let css = serde_json::Value::from(include_str!("youtube_wide.css"));
+    format!("{}({css}, {on});", include_str!("youtube_wide.js").trim_end())
+}
+
 #[tauri::command]
 pub async fn browser_close<R: Runtime>(app: AppHandle<R>, id: String) -> AppResult<()> {
     if let Ok(w) = get(&app, &id) {
@@ -146,6 +157,13 @@ pub async fn browser_close<R: Runtime>(app: AppHandle<R>, id: String) -> AppResu
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn wide_video_script_is_a_call() {
+        let s = wide_video_script(true);
+        assert!(s.ends_with(", true);"));
+        assert!(s.contains("ytd-watch-flexy"));
+        assert!(wide_video_script(false).ends_with(", false);"));
+    }
     #[test]
     fn validates() {
         assert!(label("abc-1_2").is_ok());

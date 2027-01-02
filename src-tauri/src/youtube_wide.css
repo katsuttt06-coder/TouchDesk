@@ -1,0 +1,56 @@
+/* YouTube の動画ページで、動画をタイルいっぱいに表示する（見た目だけを変え、広告や再生には触れない）。
+   検索バー（masthead）は消さずに動画のすぐ下へ移すので、スクロールすれば検索・概要・関連動画を使える。
+   YouTube の構造が変わって要素が見つからない場合は、通常の表示のままになる。 */
+ytd-app:has(ytd-watch-flexy:not([hidden]):not([fullscreen]) #movie_player) #masthead-container {
+  position: absolute !important;
+  top: 100vh !important;
+  transform: none !important;
+}
+ytd-app:has(ytd-watch-flexy:not([hidden]):not([fullscreen]) #movie_player) #page-manager {
+  margin-top: 0 !important;
+}
+ytd-watch-flexy:not([hidden]):not([fullscreen]):has(#movie_player) {
+  position: static !important;
+  padding-top: calc(100vh + 56px) !important;
+}
+/* 動画の入れ物を位置の基準・切り抜きから外し、ページの左上を基準に置く */
+ytd-watch-flexy:not([hidden]):not([fullscreen]) :has(#movie_player) {
+  position: static !important;
+  transform: none !important;
+  contain: none !important;
+  overflow: visible !important;
+  clip-path: none !important;
+}
+/* 元の動画の場所に残る余白をなくす */
+ytd-watch-flexy:not([hidden]):not([fullscreen]) :is(#player, #full-bleed-container):has(#movie_player) {
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+ytd-watch-flexy:not([hidden]):not([fullscreen]) #movie_player {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  border-radius: 0 !important;
+}
+ytd-watch-flexy:not([hidden]):not([fullscreen]) #movie_player video.html5-main-video {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  object-fit: contain !important;
+}
+/* ログイン要求・再生不可などの案内は、動画と同じ範囲に出す（ページ全体を覆わないように） */
+ytd-watch-flexy:not([hidden]):not([fullscreen]):has(#movie_player) #error-screen {
+  position: absolute !important;
+  inset: 0 0 auto 0 !important;
+  height: 100vh !important;
+}
+/* 動画のまわりの光（アンビエント）は、動画がいっぱいに広がると見えないうえ、下の内容に重なるので隠す */
+ytd-watch-flexy:not([hidden]):not([fullscreen]):has(#movie_player) #cinematics {
+  display: none !important;
+}
